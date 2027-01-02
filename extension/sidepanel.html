@@ -191,6 +191,7 @@
         <button type="button" data-vis="bollards" class="vis-btn swatch px-2.5 py-1 rounded-full text-xs font-semibold cursor-pointer" data-active="true">Bollards</button>
         <button type="button" data-vis="poles" class="vis-btn swatch px-2.5 py-1 rounded-full text-xs font-semibold cursor-pointer">Poles</button>
         <button type="button" data-vis="plates" class="vis-btn swatch px-2.5 py-1 rounded-full text-xs font-semibold cursor-pointer">Plates</button>
+        <button type="button" data-vis="flags" class="vis-btn swatch px-2.5 py-1 rounded-full text-xs font-semibold cursor-pointer">Flags</button>
         <button type="button" data-vis="roads" class="vis-btn swatch px-2.5 py-1 rounded-full text-xs font-semibold cursor-pointer">Roads</button>
         <button type="button" data-vis="compare" class="vis-btn swatch px-2.5 py-1 rounded-full text-xs font-semibold cursor-pointer">Mix-Ups</button>
         <button type="button" data-vis="sun" class="vis-btn swatch px-2.5 py-1 rounded-full text-xs font-semibold cursor-pointer">Sun/Gen</button>
@@ -247,6 +248,7 @@
             <button type="button" data-cat="bollard" class="swatch px-2 py-0.5 rounded-full text-xs font-semibold cursor-pointer">Bollard</button>
             <button type="button" data-cat="plate" class="swatch px-2 py-0.5 rounded-full text-xs font-semibold cursor-pointer">Plate</button>
             <button type="button" data-cat="pole" class="swatch px-2 py-0.5 rounded-full text-xs font-semibold cursor-pointer">Pole</button>
+            <button type="button" data-cat="flag" class="swatch px-2 py-0.5 rounded-full text-xs font-semibold cursor-pointer">Flag</button>
             <button type="button" data-cat="clue" class="swatch px-2 py-0.5 rounded-full text-xs font-semibold cursor-pointer">Clue</button>
           </div>
           <span class="shrink-0">🔥<strong id="drillStreak" class="text-[var(--success)]">0</strong> · <strong id="drillScore">0/0</strong></span>
@@ -261,7 +263,7 @@
     <div class="bg-[var(--card)] border-t border-[var(--border)] rounded-t-2xl max-h-[90vh] overflow-y-auto p-3.5 space-y-2.5">
       <div class="flex items-start justify-between gap-2 sticky top-0 bg-[var(--card)] -mx-3.5 -mt-3.5 px-3.5 pt-3.5 pb-2 border-b border-[var(--card-border)] z-10">
         <div class="flex items-center gap-2.5 min-w-0">
-          <span id="sheetFlag" class="text-3xl leading-none shrink-0"></span>
+          <span id="sheetFlag" class="inline-flex items-center shrink-0"></span>
           <div class="min-w-0">
             <div class="flex flex-wrap items-center gap-1.5">
               <h3 id="sheetTitle" class="text-base font-extrabold leading-tight truncate"></h3>

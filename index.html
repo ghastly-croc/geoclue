@@ -295,6 +295,9 @@
         <button role="tab" type="button" data-tab="plates" aria-selected="false" class="nav-tab whitespace-nowrap px-3 py-2 text-xs font-semibold rounded-t-md cursor-pointer shrink-0 flex items-center gap-1.5">
           <span>🚘</span><span>Plates</span>
         </button>
+        <button role="tab" type="button" data-tab="flags" aria-selected="false" class="nav-tab whitespace-nowrap px-3 py-2 text-xs font-semibold rounded-t-md cursor-pointer shrink-0 flex items-center gap-1.5">
+          <span>🚩</span><span>Flags</span>
+        </button>
         <button role="tab" type="button" data-tab="cars" aria-selected="false" class="nav-tab whitespace-nowrap px-3 py-2 text-xs font-semibold rounded-t-md cursor-pointer shrink-0 flex items-center gap-1.5">
           <span>📷</span><span>Car &amp; Meta</span>
         </button>
@@ -579,6 +582,18 @@
       <div id="platesGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3"></div>
     </section>
 
+    <!-- ==================== TAB: FLAGS GALLERY ==================== -->
+    <section id="panel-flags" role="tabpanel" class="hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-extrabold">National &amp; Territory Flags</h2>
+          <p id="flagsSub" class="text-xs text-[var(--muted-foreground)]">Crisp vector flags with colors, emblems, and GeoGuessr lookalike tips. Click any card to open the full 11-point breakdown.</p>
+        </div>
+        <input id="flagFilterInput" type="search" placeholder="Filter country, color, star, eagle…" class="px-3 py-1.5 rounded-full text-xs w-56" />
+      </div>
+      <div id="flagsGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3"></div>
+    </section>
+
     <!-- ==================== TAB 6: CAR & CAMERA META ==================== -->
     <section id="panel-cars" role="tabpanel" class="hidden space-y-4">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
@@ -650,7 +665,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-base font-extrabold">Internet Domains, Phone Codes &amp; Driving Side</h2>
-            <p class="text-xs text-[var(--muted-foreground)]">Click any row to open the full 10-category country breakdown.</p>
+            <p class="text-xs text-[var(--muted-foreground)]">Click any row to open the full 11-point country breakdown.</p>
           </div>
           <input id="tldSearchInput" type="search" placeholder="Filter .tld, phone, country…" class="px-3 py-1.5 rounded-full text-xs w-56" />
         </div>
@@ -686,6 +701,7 @@
           <button type="button" data-cat="bollard" class="swatch px-3 py-1 rounded-full text-xs font-semibold cursor-pointer">Bollards</button>
           <button type="button" data-cat="plate" class="swatch px-3 py-1 rounded-full text-xs font-semibold cursor-pointer">Plates</button>
           <button type="button" data-cat="pole" class="swatch px-3 py-1 rounded-full text-xs font-semibold cursor-pointer">Poles</button>
+          <button type="button" data-cat="flag" class="swatch px-3 py-1 rounded-full text-xs font-semibold cursor-pointer">Flags</button>
           <button type="button" data-cat="clue" class="swatch px-3 py-1 rounded-full text-xs font-semibold cursor-pointer">Instant Tells</button>
         </div>
         <div id="drillStage" class="space-y-4"></div>
@@ -698,7 +714,7 @@
     <div class="drawer-panel bg-[var(--card)] border-l border-[var(--border)] w-full max-w-2xl h-full overflow-y-auto thin-scroll p-5 space-y-4">
       <div class="flex items-start justify-between gap-3 border-b border-[var(--card-border)] pb-3 sticky top-0 bg-[var(--card)] -mx-5 -mt-5 px-5 pt-5 z-10">
         <div class="flex items-center gap-3 min-w-0">
-          <span id="drawerFlag" class="text-4xl leading-none" aria-hidden="true"></span>
+          <span id="drawerFlag" class="inline-flex items-center shrink-0"></span>
           <div class="min-w-0">
             <div class="flex flex-wrap items-center gap-2">
               <h3 id="drawerTitle" class="text-xl font-extrabold leading-tight truncate"></h3>
@@ -741,6 +757,7 @@ const state = {
   continentTab: 'All',
   countrySearch: '',
   bollardSearch: '',
+  flagSearch: '',
   tldSearch: '',
   filters: {
     query: '', domain: '', drive: '', hemisphere: '', continent: '',
@@ -771,6 +788,7 @@ function buildVisualDock() {
   document.getElementById('dockPlateTitle').textContent = `License Plates (${PLATE_TYPES.length})`;
   document.getElementById('dockBollardTitle').textContent = `Bollards (${BOLLARD_TYPES.length} styles)`;
   document.getElementById('dockPoleTitle').textContent = `Utility Poles (${POLE_TYPES.length} styles)`;
+  document.getElementById('flagsSub').textContent = `${COUNTRIES.length} crisp vector flags with colors, emblems, and lookalike tips. Click any card to open the full 11-point breakdown.`;
   document.getElementById('bollardsSub').textContent = `${BOLLARD_TYPES.length} verified roadside delineators showing real FRONT vs BACK reflectors. Click any card to apply it in the Solver.`;
   document.getElementById('polesSub').textContent = `${POLE_TYPES.length} architectural silhouettes with insulators, crossbars, holes, and paint bands. Click any card to filter.`;
   document.getElementById('platesSub').textContent = `${PLATE_TYPES.length} authentic license plate patterns (EU vs non-star strips, IN HSRP, OM 3-panel, QA maroon, Mercosur, W/Y pairs). Click to filter.`;
@@ -905,7 +923,7 @@ function evaluateCountry(c) {
     const q = f.query.trim().toLowerCase();
     const sc = c.scriptInfo || {};
     const stripNeg = (s) => String(s || '').replace(/\b(no|not|never)\s+[^,;·+().]+/gi, '');
-    const hay = `${c.name} ${c.capital} ${c.continent} ${c.domain} ${c.stop} ${c.street} ${c.phone} ${c.currency} ${c.coverage} ${stripNeg(c.tells)} ${stripNeg(c.carNote)} ${stripNeg(c.bollardNote)} ${stripNeg(c.poleNote)} ${stripNeg(c.plateNote)} ${stripNeg(c.roadNote)} ${stripNeg(c.signNote)} ${stripNeg(c.landscape)} ${c.scripts.join(' ')} ${stripNeg(sc.label)} ${stripNeg(sc.chars)} ${sc.sample||''}`.toLowerCase();
+    const hay = `${c.name} ${c.capital} ${c.continent} ${c.domain} ${c.stop} ${c.street} ${c.phone} ${c.currency} ${c.coverage} ${stripNeg(c.tells)} ${stripNeg(c.carNote)} ${stripNeg(c.bollardNote)} ${stripNeg(c.poleNote)} ${stripNeg(c.plateNote)} ${stripNeg(c.roadNote)} ${stripNeg(c.signNote)} ${stripNeg(c.landscape)} ${stripNeg(c.flagNote)} ${c.scripts.join(' ')} ${stripNeg(sc.label)} ${stripNeg(sc.chars)} ${sc.sample||''}`.toLowerCase();
     check(hay.includes(q));
   }
   return { country: c, active, matched };
@@ -981,7 +999,7 @@ function renderSolver() {
     t.textContent = `${exactHits.length} exact · ${list.length} close candidates`;
     s.textContent = 'Sorted by number of clues matched.';
   } else if (exactHits.length === 1) {
-    t.textContent = `Locked in: ${exactHits[0].country.flag} ${exactHits[0].country.name}`;
+    t.textContent = `Locked in: ${exactHits[0].country.name}`;
     s.textContent = `Matches all ${activeCount} clue${activeCount===1?'':'s'} — technical breakdown below.`;
   } else {
     t.textContent = `${exactHits.length} regions match ${activeCount} clue${activeCount===1?'':'s'}`;
@@ -1002,7 +1020,7 @@ function renderSolver() {
       <div class="fade-up bg-[var(--card)] border-2 border-[var(--success)] rounded-2xl p-4 sm:p-5 space-y-3.5">
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div class="flex items-center gap-3">
-            <span class="text-5xl leading-none">${c.flag}</span>
+            <span class="inline-flex shrink-0">${flagImg(c.code, 'lg', c.name)}</span>
             <div class="space-y-0.5">
               <div class="flex flex-wrap items-center gap-2">
                 <span class="text-xs font-extrabold uppercase tracking-wider text-[var(--success)]">Exact Match</span>
@@ -1012,7 +1030,7 @@ function renderSolver() {
               <p class="text-xs text-[var(--muted-foreground)]">${esc(c.continent)} · Capital: ${esc(c.capital)} · <span class="font-mono font-bold text-[var(--foreground)]">${esc(c.domain)}</span> · ${esc(c.phone)} · ${c.drive==='left'?'LHT':'RHT'}</p>
             </div>
           </div>
-          <button type="button" data-open="${c.code}" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer hover:opacity-90">Full 10-Point Guide →</button>
+          <button type="button" data-open="${c.code}" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer hover:opacity-90">Full 11-Point Guide →</button>
         </div>
         <div class="flex flex-wrap items-stretch gap-2.5">
           ${bol ? `<div class="svg-stage rounded-xl p-2 flex flex-col items-center justify-between gap-1 shrink-0">${bollardSVG(bol, 'md')}<span class="text-[11px] font-bold">Bollard</span></div>` : ''}
@@ -1100,7 +1118,7 @@ function countryCardHTML(ev, showScore = false) {
     <article data-open="${c.code}" class="atlas-card rounded-2xl p-3.5 cursor-pointer flex flex-col gap-2.5 min-w-0">
       <div class="flex items-start justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
-          <span class="text-3xl leading-none shrink-0" aria-hidden="true">${c.flag}</span>
+          <span class="inline-flex items-center shrink-0 mt-0.5">${flagImg(c.code, 'md', c.name)}</span>
           <div class="min-w-0">
             <h3 class="text-sm font-extrabold leading-tight truncate">${esc(c.name)}</h3>
             <div class="flex items-center gap-1.5 text-xs text-[var(--muted-foreground)] mt-0.5">
@@ -1138,9 +1156,10 @@ function renderReferenceTabs() {
   document.querySelectorAll('#confusionStrip [data-pack]').forEach(b => b.addEventListener('click', () => openCompareModal(b.dataset.pack)));
 
   renderBollardsGallery();
+  renderFlagsGallery();
 
   document.getElementById('polesGrid').innerHTML = POLE_TYPES.map(p => {
-    const sample = COUNTRIES.filter(c => c.poles.includes(p.id)).map(c => c.flag).slice(0, 12).join(' ');
+    const sample = COUNTRIES.filter(c => c.poles.includes(p.id)).slice(0, 12).map(c => flagImg(c.code, 'xs', c.name)).join(' ');
     return `
       <div class="atlas-card rounded-2xl p-4 flex items-center gap-3.5">
         <div class="w-24 h-32 rounded-xl svg-stage flex items-center justify-center shrink-0">${poleSVG(p.id, 'md')}</div>
@@ -1148,7 +1167,7 @@ function renderReferenceTabs() {
           <h3 class="text-sm font-extrabold leading-tight">${esc(p.name)}</h3>
           <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${esc(p.note)}</p>
           <div class="flex items-center justify-between gap-2 pt-1">
-            <span class="text-sm truncate">${sample || '—'}</span>
+            <span class="flex flex-wrap gap-1 items-center">${sample || '—'}</span>
             <button type="button" data-apply="pole:${p.id}" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer shrink-0">Filter →</button>
           </div>
         </div>
@@ -1196,7 +1215,7 @@ function renderReferenceTabs() {
     </table>`;
 
   document.getElementById('platesGrid').innerHTML = PLATE_TYPES.map(p => {
-    const flags = COUNTRIES.filter(c => c.plates.includes(p.id)).map(c => c.flag).slice(0, 12).join(' ');
+    const flags = COUNTRIES.filter(c => c.plates.includes(p.id)).slice(0, 12).map(c => flagImg(c.code, 'xs', c.name)).join(' ');
     return `
       <button type="button" data-apply="plate:${p.id}" class="atlas-card rounded-2xl p-3.5 text-left flex flex-col gap-2.5 cursor-pointer">
         <div class="w-full py-3.5 px-2 rounded-xl svg-stage flex items-center justify-center">${plateSVG(p.id, 'md')}</div>
@@ -1204,7 +1223,7 @@ function renderReferenceTabs() {
           <div class="text-xs font-extrabold">${esc(p.name)}</div>
           <div class="text-xs text-[var(--muted-foreground)] leading-snug">${esc(p.note)}</div>
         </div>
-        <div class="text-sm leading-none mt-auto">${flags || '—'}</div>
+        <div class="flex flex-wrap gap-1 items-center mt-auto">${flags || '—'}</div>
       </button>`;
   }).join('');
 
@@ -1261,7 +1280,7 @@ function renderBollardsGallery() {
   grid.innerHTML = list.map(b => {
     const cbadges = b.countries.map(cd => {
       const f = COUNTRIES.find(c => c.code === cd);
-      return f ? `<span class="whitespace-nowrap">${f.flag} ${esc(f.name)}</span>` : cd;
+      return f ? `<span class="inline-flex items-center gap-1 whitespace-nowrap">${flagImg(f.code, 'xs', f.name)}<span>${esc(f.name)}</span></span>` : cd;
     }).join(' · ');
     return `
       <button type="button" data-apply="bollard:${b.id}" class="atlas-card rounded-2xl p-3.5 text-left flex flex-col gap-2.5 cursor-pointer">
@@ -1274,6 +1293,25 @@ function renderBollardsGallery() {
       </button>`;
   }).join('');
   bindApplyButtons(grid);
+}
+
+function renderFlagsGallery() {
+  const q = state.flagSearch.trim().toLowerCase();
+  const list = COUNTRIES.filter(c => !q || `${c.name} ${c.code} ${c.continent} ${c.domain} ${c.flagNote}`.toLowerCase().includes(q))
+    .sort((a,b) => a.name.localeCompare(b.name));
+  const grid = document.getElementById('flagsGrid');
+  grid.innerHTML = list.map(c => `
+    <button type="button" data-open="${c.code}" class="atlas-card rounded-2xl p-3.5 text-left flex flex-col gap-2.5 cursor-pointer">
+      <div class="w-full py-3 rounded-xl svg-stage flex items-center justify-center">${flagImg(c.code, 'xl', c.name)}</div>
+      <div class="space-y-1">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-sm font-extrabold truncate">${esc(c.name)}</span>
+          <span class="text-xs font-mono font-bold text-[var(--link)] shrink-0">${esc(c.domain)}</span>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)] leading-snug">${esc(c.flagNote)}</p>
+      </div>
+    </button>`).join('');
+  grid.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => openDrawer(b.dataset.open)));
 }
 
 function bindApplyButtons(root = document) {
@@ -1310,7 +1348,7 @@ function renderTldTable() {
         ${rows.map((c, i) => `
           <tr data-open="${c.code}" class="${i%2===0?'bg-[var(--content)]':''} border-b border-[var(--card-border)] hover:opacity-85 cursor-pointer">
             <td class="py-1.5 px-2.5 font-mono font-bold text-[var(--link)]">${esc(c.domain)}</td>
-            <td class="py-1.5 px-2.5 font-semibold whitespace-nowrap">${c.flag} ${esc(c.name)}</td>
+            <td class="py-1.5 px-2.5 font-semibold whitespace-nowrap"><span class="inline-flex items-center gap-1.5">${flagImg(c.code, 'xs', c.name)}<span>${esc(c.name)}</span></span></td>
             <td class="py-1.5 px-2.5 font-mono font-bold ${c.drive==='left'?'text-[var(--error)]':''}">${c.drive==='left'?'LHT':'RHT'}</td>
             <td class="py-1.5 px-2.5 font-mono text-[var(--muted-foreground)]">${esc(c.phone)}</td>
             <td class="py-1.5 px-2.5 text-[var(--muted-foreground)]">${esc(c.currency)}</td>
@@ -1325,7 +1363,7 @@ function renderCountriesEnc() {
   const q = state.countrySearch.trim().toLowerCase();
   const list = COUNTRIES.filter(c => {
     if (state.continentTab !== 'All' && c.continent !== state.continentTab) return false;
-    return !q || `${c.name} ${c.capital} ${c.domain} ${c.tells} ${c.landscape} ${c.plateNote} ${c.bollardNote} ${c.poleNote} ${c.signNote} ${c.coverage}`.toLowerCase().includes(q);
+    return !q || `${c.name} ${c.capital} ${c.domain} ${c.tells} ${c.landscape} ${c.plateNote} ${c.bollardNote} ${c.poleNote} ${c.signNote} ${c.flagNote} ${c.coverage}`.toLowerCase().includes(q);
   }).sort((a,b) => a.name.localeCompare(b.name));
   const grid = document.getElementById('countriesEncGrid');
   grid.innerHTML = list.map(c => countryCardHTML(c, false)).join('');
@@ -1338,7 +1376,7 @@ function renderCountriesEnc() {
 function openDrawer(code) {
   const c = COUNTRIES.find(x => x.code === code);
   if (!c) return;
-  document.getElementById('drawerFlag').textContent = c.flag;
+  document.getElementById('drawerFlag').innerHTML = flagImg(c.code, 'lg', c.name);
   document.getElementById('drawerTitle').textContent = c.name;
   document.getElementById('drawerMeta').textContent = `${c.continent} · ${c.capital} · ${c.domain} · ${c.drive==='left'?'Left-Hand Traffic (LHT)':'Right-Hand Traffic (RHT)'} · ${c.hemi==='south'?'Southern Hem. (Sun N)':'Northern Hem. (Sun S)'}`;
   const covEl = document.getElementById('drawerCovBadge');
@@ -1380,6 +1418,18 @@ function openDrawer(code) {
     <div class="bg-[var(--secondary)] text-[var(--secondary-foreground)] rounded-xl p-3.5 border border-[var(--primary)]">
       <div class="text-xs font-extrabold uppercase tracking-wider opacity-75 mb-1">1 · Top Instant Tells</div>
       <div class="text-sm font-semibold leading-relaxed">${esc(c.tells)}</div>
+    </div>
+
+    <!-- Flag Identifier -->
+    <div class="bg-[var(--content)] rounded-xl p-3.5 border border-[var(--card-border)] flex flex-wrap sm:flex-nowrap items-center gap-3.5">
+      <div class="svg-stage rounded-xl p-2 shrink-0 flex items-center justify-center">${flagImg(c.code, 'xl', c.name)}</div>
+      <div class="min-w-0 space-y-1">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-[var(--muted-foreground)]">Flag Identifier</span>
+          <span class="text-[11px] font-mono font-bold px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--card-border)]">${esc(c.code)}</span>
+        </div>
+        <p class="text-xs leading-relaxed">${esc(c.flagNote)}</p>
+      </div>
     </div>
 
     <!-- 2. Identifier Script -->
@@ -1485,7 +1535,7 @@ function openCompareModal(packId) {
           const bol = c.bollards.find(b=>b!=='none');
           return `
             <tr class="${i%2===0?'bg-[var(--content)]':''} border-b border-[var(--card-border)] align-middle">
-              <td class="py-2.5 px-2 font-extrabold whitespace-nowrap">${c.flag} ${esc(c.name)}</td>
+              <td class="py-2.5 px-2 font-extrabold whitespace-nowrap"><span class="inline-flex items-center gap-2">${flagImg(c.code, 'sm', c.name)}<span>${esc(c.name)}</span></span></td>
               <td class="py-2.5 pr-3"><div class="svg-stage-sm rounded p-0.5 inline-flex">${roadLineSVG(c.roadLines[0],'xs')}</div></td>
               <td class="py-2.5 pr-3"><div class="svg-stage-sm rounded p-0.5 inline-flex">${plateSVG(c.plates[0],'xs')}</div></td>
               <td class="py-2.5 pr-3">${bol ? `<div class="svg-stage-sm rounded p-0.5 inline-flex">${bollardSVG(bol,'md')}</div>` : '—'}</td>
@@ -1503,7 +1553,7 @@ function openCompareModal(packId) {
 // =========================================================================
 function nextDrillQuestion() {
   const cat = state.drill.cat;
-  const pick = cat === 'all' ? ['domain','bollard','plate','pole','clue'][Math.floor(Math.random()*5)] : cat;
+  const pick = cat === 'all' ? ['domain','bollard','plate','pole','flag','clue'][Math.floor(Math.random()*6)] : cat;
   let pool = COUNTRIES;
   if (pick === 'bollard') pool = COUNTRIES.filter(c => c.bollards.some(b => b !== 'none'));
   if (pick === 'pole') pool = COUNTRIES.filter(c => c.poles.some(p => p !== 'none'));
@@ -1529,6 +1579,9 @@ function nextDrillQuestion() {
     const pid = answer.poles.find(p => p !== 'none');
     promptLabel = 'Utility Pole';
     promptVisual = `<div class="flex flex-col items-center gap-2 py-2"><div class="svg-stage rounded-xl p-3">${poleSVG(pid, 'md')}</div><span class="text-xs text-[var(--muted-foreground)]">${esc((POLE_TYPES.find(x=>x.id===pid)||{name:''}).name)}</span></div>`;
+  } else if (pick === 'flag') {
+    promptLabel = 'National / Territory Flag';
+    promptVisual = `<div class="flex flex-col items-center gap-2 py-3"><div class="svg-stage rounded-xl p-4">${flagImg(answer.code, 'xl', 'Flag clue')}</div></div>`;
   } else {
     promptLabel = 'Instant Tells';
     promptVisual = `<div class="text-sm font-medium leading-relaxed py-3 max-w-md mx-auto">${esc(answer.tells)}</div>`;
@@ -1572,7 +1625,7 @@ function renderDrill() {
         }
         return `<button type="button" data-opt="${opt.code}" ${state.drill.answered?'disabled':''} class="atlas-card rounded-xl px-3.5 py-3 text-left flex items-center gap-3 cursor-pointer ${style}">
           <span class="w-5 h-5 rounded bg-[var(--content)] border border-[var(--border)] flex items-center justify-center text-xs font-mono font-bold text-[var(--muted-foreground)] shrink-0">${idx+1}</span>
-          <span class="text-2xl leading-none">${opt.flag}</span>
+          <span class="inline-flex items-center shrink-0">${flagImg(opt.code, 'sm', opt.name)}</span>
           <span class="text-sm font-bold">${esc(opt.name)}</span>
         </button>`;
       }).join('')}
@@ -1580,7 +1633,7 @@ function renderDrill() {
     ${state.drill.answered ? `
       <div class="fade-up rounded-xl p-3.5 border flex flex-wrap items-center justify-between gap-3 bg-[var(--content)] ${ok?'border-[var(--success)]':'border-[var(--error)]'}">
         <div class="text-xs leading-relaxed">
-          <strong class="${ok?'text-[var(--success)]':'text-[var(--error)]'}">${ok ? 'Nice!' : `It was ${cur.answer.flag} ${esc(cur.answer.name)}`}</strong> — ${esc(cur.answer.tells)}
+          <strong class="${ok?'text-[var(--success)]':'text-[var(--error)]'}">${ok ? 'Nice!' : `It was ${esc(cur.answer.name)}`}</strong> — ${esc(cur.answer.tells)}
         </div>
         <button id="nextDrillBtn" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer shrink-0">Next →</button>
       </div>` : ''}`;
@@ -1659,6 +1712,7 @@ function wireEvents() {
   document.getElementById('mobileDockToggle').addEventListener('click', () => document.getElementById('clueDock').classList.toggle('hidden'));
 
   document.getElementById('bollardFilterInput').addEventListener('input', e => { state.bollardSearch = e.target.value; renderBollardsGallery(); });
+  document.getElementById('flagFilterInput').addEventListener('input', e => { state.flagSearch = e.target.value; renderFlagsGallery(); });
   document.getElementById('tldSearchInput').addEventListener('input', e => { state.tldSearch = e.target.value; renderTldTable(); });
   document.getElementById('countrySearchInput').addEventListener('input', e => { state.countrySearch = e.target.value; renderCountriesEnc(); });
 

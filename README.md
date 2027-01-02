@@ -10,17 +10,18 @@ An interactive GeoGuessr study guide and live in-game clue narrower covering **1
   - **19 Utility Poles** with insulators, crossbars, catenary wires & shading
   - **26 License Plates** with accurate ratios, strips & non-EU distinctions (`in-hsrp`, `plain-white`, `om-3panel`, `qa-maroon`, `ng-green`, `dk-red-rim`, `be-red`, `si-green`, `ru-box`, `ua-flag`, `mercosur`, etc.)
   - **8 Road Line Patterns** (including `all-yellow` & `red-edge`) & **8 Mounted Chevron Boards** (including `black-white` & `yellow-blue`)
-- **10-Category Country Breakdown** — Every country drawer and extension sheet now breaks down: (1) Instant Tells, (2) Identifier Script, (3) Stop/Street/Phone/Currency, (4) Bollards, (5) Utility Poles, (6) License Plates, (7) Road Markings, (8) Signage & Chevrons, (9) Google Car & Camera, and (10) Landscape & Region Guessing.
+- **11-Point Country Breakdown** — Every country drawer and extension sheet now breaks down: Instant Tells, **Vector Flag Identifier (w/ lookalike tips)**, Identifier Script, Stop/Street/Phone/Currency, Bollards, Utility Poles, License Plates, Road Markings, Signage & Chevrons, Google Car & Camera, and Landscape & Region Guessing.
+- **116 Bundled Vector Flags (`flags/*.svg`)** — Crisp 4:3 SVG flags from `flag-icons` (MIT) so flags render sharply on Windows, Linux, macOS, and offline inside the extension (never ugly 2-letter emoji fallbacks!), with a dedicated **Flags Gallery** tab and **Flag** Flash Drill mode.
 - **Negative-Term Search Filtering** — Searching `ß`, `ї`, etc. excludes countries whose notes say `"no ß"` or `"no ї"`.
 
 ## Features
 
 - **Visual Live Solver** — Tap clickable SVG clues, toggle **`NEW 2024–26`**, switch Strict/Ranked, or jump straight to side-by-side **Mix-Up Comparisons** (14 packs).
-- **Exact-Match Hero Card & Recovery Hints** — Automatically displays technical SVG specs and region-guessing tips when narrowed to 1 country, or suggests which single clue to drop on zero matches.
-- **Meta Flash Drill** — Keyboard-friendly quiz (`1`–`4` answer, `Enter`/`Space` next) covering Domains, Bollards, Plates, Poles, and Instant Tells.
-- **Shared Single Source of Truth** — Zero-dependency static site (`index.html` + `data.js` + precompiled minified `styles.css`) synced directly with the Chrome extension.
+- **Exact-Match Hero Card & Recovery Hints** — Automatically displays crisp vector flag, technical SVG specs, and region-guessing tips when narrowed to 1 country, or suggests which single clue to drop on zero matches.
+- **Meta Flash Drill** — Keyboard-friendly quiz (`1`–`4` answer, `Enter`/`Space` next) covering Domains, Bollards, Plates, Poles, **Flags**, and Instant Tells.
+- **Shared Single Source of Truth** — Zero-dependency static site (`index.html` + `data.js` + `flags/` + precompiled minified `styles.css`) synced directly with the Chrome extension.
 
-## Chrome Side Panel Extension (v2.0.0)
+## Chrome Side Panel Extension (v2.1.0)
 
 A dedicated Manifest V3 **Chrome Side Panel** extension lives in [`extension/`](./extension) (downloadable as [`geoclue-extension.zip`](./geoclue-extension.zip) or directly from [geoclue.pages.dev/geoclue-extension.zip](https://geoclue.pages.dev/geoclue-extension.zip)).
 
