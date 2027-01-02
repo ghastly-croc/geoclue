@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "GeoClue — GeoGuessr Side Panel",
-  "version": "1.0.0",
-  "description": "Fast GeoGuessr clue narrower, visual SVG meta guide (bollards, poles, plates, road lines, scripts), personal meta notes, and flash drill in Chrome's Side Panel.",
+  "version": "2.0.0",
+  "description": "Verified GeoGuessr clue narrower (116 regions, 2024–2026 updates), realistic front/back SVG meta guide, personal notes & flash drill in Chrome's Side Panel.",
   "permissions": [
     "sidePanel",
     "storage"

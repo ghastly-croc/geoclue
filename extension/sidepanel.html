@@ -11,14 +11,14 @@
   <!-- COMPACT STICKY HEADER -->
   <header class="sticky top-0 z-30 bg-[var(--card)] border-b border-[var(--border)]">
     <div class="px-2.5 pt-2 pb-1.5 space-y-2">
-      <!-- Top brand + meter + quick actions -->
       <div class="flex items-center justify-between gap-1.5">
         <div class="flex items-center gap-1.5 min-w-0">
           <img src="./icons/icon32.png" width="22" height="22" alt="" class="rounded shrink-0" />
           <span class="text-xs font-extrabold tracking-tight truncate">GeoClue</span>
+          <span class="px-1 py-0.5 rounded text-[10px] font-mono font-bold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--primary)] shrink-0">v2</span>
           <span id="headerMatchBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-mono font-bold bg-[var(--content)] border border-[var(--border)] shrink-0">
             <span id="matchDot" class="w-1.5 h-1.5 rounded-full bg-[var(--primary)]"></span>
-            <span id="matchCountText">94</span>
+            <span id="matchCountText">—</span>
           </span>
         </div>
         <div class="flex items-center gap-1 shrink-0">
@@ -31,10 +31,10 @@
         </div>
       </div>
 
-      <!-- Smart Input Bar (Type or Paste anything!) -->
+      <!-- Smart Input Bar -->
       <form id="smartInputForm" class="flex items-center gap-1">
         <div class="relative flex-1 min-w-0">
-          <input id="smartInput" type="search" autocomplete="off" placeholder="Type or paste: .ro, utca, Київ, ALTO, snorkel…" class="w-full pl-2.5 pr-2 py-1.5 rounded-lg text-xs" />
+          <input id="smartInput" type="search" autocomplete="off" placeholder="Type/paste: .om, ქართული, PARE, low cam…" class="w-full pl-2.5 pr-2 py-1.5 rounded-lg text-xs" />
         </div>
         <button type="submit" title="Auto-detect clues from text (Enter)" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer shrink-0 hover:opacity-90">
           Add
@@ -56,16 +56,15 @@
 
     <!-- ==================== TAB 1: SOLVE ==================== -->
     <section id="panel-solve" role="tabpanel" class="space-y-2.5">
-      <!-- Active Clue Chips -->
       <div id="activeCluesBar" class="hidden flex flex-wrap items-center gap-1"></div>
 
-      <!-- Live Top Matches Strip (always handy right above the fold!) -->
       <div id="liveMatchesCard" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-2 space-y-1.5">
         <div class="flex items-center justify-between gap-1">
           <div class="flex items-center gap-1.5 min-w-0">
-            <span id="matchesSummary" class="text-xs font-extrabold truncate">94 countries</span>
+            <span id="matchesSummary" class="text-xs font-extrabold truncate">Loading…</span>
           </div>
           <div class="flex items-center gap-1 shrink-0">
+            <button id="newOnlyBtn" type="button" data-active="false" title="Show only 2024–2026 additions" class="swatch px-1.5 py-0.5 rounded text-[11px] font-bold cursor-pointer">NEW</button>
             <div class="inline-flex rounded-md border border-[var(--border)] bg-[var(--content)] p-0.5">
               <button type="button" data-mode="strict" class="mode-btn px-1.5 py-0.5 rounded text-xs font-semibold cursor-pointer">Strict</button>
               <button type="button" data-mode="ranked" class="mode-btn px-1.5 py-0.5 rounded text-xs font-semibold cursor-pointer">Rank</button>
@@ -75,7 +74,6 @@
             </button>
           </div>
         </div>
-        <!-- Compact horizontal top matches OR expanded list -->
         <div id="heroMatchBox" class="hidden"></div>
         <div id="quickMatchesStrip" class="flex flex-wrap gap-1"></div>
         <div id="noResultsBox" class="hidden text-xs text-center py-2 space-y-1.5">
@@ -84,12 +82,9 @@
         </div>
       </div>
 
-      <!-- Full Matches List (toggleable via 'All') -->
       <div id="fullMatchesView" class="hidden space-y-1.5"></div>
 
-      <!-- Visual Clue Accordion Stack -->
       <div id="clueStack" class="space-y-1.5">
-
         <!-- Instant Splits -->
         <details open class="sp-sec bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
           <summary class="px-2.5 py-2 flex items-center justify-between text-xs font-bold">
@@ -115,7 +110,7 @@
             </div>
             <div class="flex items-center gap-1">
               <span class="text-xs font-mono text-[var(--muted-foreground)]">.tld</span>
-              <input id="f-domain" type="text" placeholder="ro, lk, ee, za, br…" class="flex-1 min-w-0 px-2 py-1 rounded-md text-xs font-mono font-bold" />
+              <input id="f-domain" type="text" placeholder="ro, om, na, ge, py, za…" class="flex-1 min-w-0 px-2 py-1 rounded-md text-xs font-mono font-bold" />
             </div>
           </div>
         </details>
@@ -127,16 +122,16 @@
             <span class="chev text-[var(--muted-foreground)] text-xs">▾</span>
           </summary>
           <div class="px-2.5 pb-2.5 space-y-2">
-            <div id="dockRoadLines" class="grid grid-cols-3 gap-1"></div>
+            <div id="dockRoadLines" class="grid grid-cols-2 gap-1"></div>
             <div id="dockStopSigns" class="flex flex-wrap gap-1"></div>
-            <div id="dockChevrons" class="grid grid-cols-3 gap-1"></div>
+            <div id="dockChevrons" class="grid grid-cols-2 gap-1"></div>
           </div>
         </details>
 
         <!-- License Plates -->
         <details open class="sp-sec bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
           <summary class="px-2.5 py-2 flex items-center justify-between text-xs font-bold">
-            <span class="flex items-center gap-1.5">License Plates <span id="dot-plate" class="hidden w-1.5 h-1.5 rounded-full bg-[var(--primary)]"></span></span>
+            <span class="flex items-center gap-1.5"><span id="extPlateHeading">License Plates</span> <span id="dot-plate" class="hidden w-1.5 h-1.5 rounded-full bg-[var(--primary)]"></span></span>
             <span class="chev text-[var(--muted-foreground)] text-xs">▾</span>
           </summary>
           <div class="px-2.5 pb-2.5">
@@ -147,7 +142,7 @@
         <!-- Bollards -->
         <details class="sp-sec bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
           <summary class="px-2.5 py-2 flex items-center justify-between text-xs font-bold">
-            <span class="flex items-center gap-1.5">Bollards (28) <span id="dot-bollard" class="hidden w-1.5 h-1.5 rounded-full bg-[var(--primary)]"></span></span>
+            <span class="flex items-center gap-1.5"><span id="extBollardHeading">Bollards</span> <span id="dot-bollard" class="hidden w-1.5 h-1.5 rounded-full bg-[var(--primary)]"></span></span>
             <span class="chev text-[var(--muted-foreground)] text-xs">▾</span>
           </summary>
           <div class="px-2.5 pb-2.5">
@@ -158,7 +153,7 @@
         <!-- Utility Poles -->
         <details class="sp-sec bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
           <summary class="px-2.5 py-2 flex items-center justify-between text-xs font-bold">
-            <span class="flex items-center gap-1.5">Utility Poles (11) <span id="dot-pole" class="hidden w-1.5 h-1.5 rounded-full bg-[var(--primary)]"></span></span>
+            <span class="flex items-center gap-1.5"><span id="extPoleHeading">Utility Poles</span> <span id="dot-pole" class="hidden w-1.5 h-1.5 rounded-full bg-[var(--primary)]"></span></span>
             <span class="chev text-[var(--muted-foreground)] text-xs">▾</span>
           </summary>
           <div class="px-2.5 pb-2.5">
@@ -203,9 +198,8 @@
       <div id="visualContent" class="space-y-2"></div>
     </section>
 
-    <!-- ==================== TAB 3: NOTES (Easy Personal Input!) ==================== -->
+    <!-- ==================== TAB 3: NOTES ==================== -->
     <section id="panel-notes" role="tabpanel" class="hidden space-y-3">
-      <!-- Live Round Scratchpad -->
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-2.5 space-y-2">
         <div class="flex items-center justify-between gap-2">
           <div>
@@ -217,10 +211,9 @@
             <button id="clearScratchBtn" type="button" class="px-2 py-1 rounded-md text-xs font-semibold bg-[var(--content)] border border-[var(--border)] cursor-pointer">Clear</button>
           </div>
         </div>
-        <textarea id="scratchpadInput" rows="3" placeholder="e.g. A3 road, saw .ro van, yellow pole band, town Cluj..." class="w-full px-2.5 py-2 rounded-lg text-xs resize-y"></textarea>
+        <textarea id="scratchpadInput" rows="3" placeholder="e.g. .om 3-panel yellow, ქართული, low cam..." class="w-full px-2.5 py-2 rounded-lg text-xs resize-y"></textarea>
       </div>
 
-      <!-- Add Custom Meta Note for any Country -->
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-2.5 space-y-2">
         <div>
           <h2 class="text-xs font-extrabold">Save a Personal Meta / Clue</h2>
@@ -235,7 +228,6 @@
         </form>
       </div>
 
-      <!-- Saved Custom Notes List -->
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-2.5 space-y-2">
         <div class="flex items-center justify-between">
           <h2 class="text-xs font-extrabold">Your Saved Notes (<span id="savedNotesCount">0</span>)</h2>
@@ -248,11 +240,13 @@
     <!-- ==================== TAB 4: DRILL ==================== -->
     <section id="panel-drill" role="tabpanel" class="hidden space-y-2.5">
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-2.5 space-y-2.5">
-        <div class="flex items-center justify-between text-xs font-mono">
+        <div class="flex flex-wrap items-center justify-between gap-1 text-xs font-mono">
           <div class="flex flex-wrap gap-1" id="drillCatBar">
             <button type="button" data-cat="all" class="swatch px-2 py-0.5 rounded-full text-xs font-semibold cursor-pointer" data-active="true">Mix</button>
             <button type="button" data-cat="domain" class="swatch px-2 py-0.5 rounded-full text-xs font-semibold cursor-pointer">.tld</button>
             <button type="button" data-cat="bollard" class="swatch px-2 py-0.5 rounded-full text-xs font-semibold cursor-pointer">Bollard</button>
+            <button type="button" data-cat="plate" class="swatch px-2 py-0.5 rounded-full text-xs font-semibold cursor-pointer">Plate</button>
+            <button type="button" data-cat="pole" class="swatch px-2 py-0.5 rounded-full text-xs font-semibold cursor-pointer">Pole</button>
             <button type="button" data-cat="clue" class="swatch px-2 py-0.5 rounded-full text-xs font-semibold cursor-pointer">Clue</button>
           </div>
           <span class="shrink-0">🔥<strong id="drillStreak" class="text-[var(--success)]">0</strong> · <strong id="drillScore">0/0</strong></span>
@@ -262,20 +256,23 @@
     </section>
   </main>
 
-  <!-- IN-PANEL COUNTRY DETAIL SHEET -->
+  <!-- IN-PANEL COUNTRY DETAIL SHEET (10 Identifiers + Personal Notes) -->
   <div id="countrySheet" class="hidden fixed inset-0 z-50 overlay-bg flex flex-col justify-end">
-    <div class="bg-[var(--card)] border-t border-[var(--border)] rounded-t-2xl max-h-[88vh] overflow-y-auto p-3.5 space-y-3">
+    <div class="bg-[var(--card)] border-t border-[var(--border)] rounded-t-2xl max-h-[90vh] overflow-y-auto p-3.5 space-y-2.5">
       <div class="flex items-start justify-between gap-2 sticky top-0 bg-[var(--card)] -mx-3.5 -mt-3.5 px-3.5 pt-3.5 pb-2 border-b border-[var(--card-border)] z-10">
         <div class="flex items-center gap-2.5 min-w-0">
           <span id="sheetFlag" class="text-3xl leading-none shrink-0"></span>
           <div class="min-w-0">
-            <h3 id="sheetTitle" class="text-base font-extrabold leading-tight truncate"></h3>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <h3 id="sheetTitle" class="text-base font-extrabold leading-tight truncate"></h3>
+              <span id="sheetCovBadge" class="hidden px-1.5 py-0.5 rounded text-[10px] font-mono font-bold"></span>
+            </div>
             <p id="sheetMeta" class="text-xs text-[var(--muted-foreground)] truncate"></p>
           </div>
         </div>
         <button id="closeSheetBtn" type="button" class="px-2 py-1 rounded-lg text-xs font-bold bg-[var(--content)] border border-[var(--border)] cursor-pointer shrink-0">✕</button>
       </div>
-      <div id="sheetBody" class="space-y-2.5"></div>
+      <div id="sheetBody" class="space-y-2"></div>
     </div>
   </div>
 

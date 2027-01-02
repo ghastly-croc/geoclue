@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GeoClue — GeoGuessr Tactical Clue Narrower</title>
-  <meta name="description" content="GeoClue — Interactive GeoGuessr clue narrower, visual meta guide (bollards, utility poles, road lines, license plates, scripts), and flash drill trainer synthesized from GeoHints and GeoTips." />
+  <title>GeoClue — GeoGuessr Tactical Clue Narrower (v2 Verified)</title>
+  <meta name="description" content="GeoClue — Verified GeoGuessr clue narrower, realistic technical SVG meta guide (bollards, utility poles, road lines, license plates, scripts), and flash drill trainer across 116 official Street View countries & territories." />
   <meta name="theme-color" content="#0b1120" />
-  <meta property="og:title" content="GeoClue — GeoGuessr Clue Narrower &amp; Study Guide" />
-  <meta property="og:description" content="Narrow down GeoGuessr locations in real time with clickable visual clues for 94 countries." />
+  <meta property="og:title" content="GeoClue — Verified GeoGuessr Clue Narrower &amp; Study Guide" />
+  <meta property="og:description" content="Narrow down GeoGuessr locations in real time with verified clues, front/back bollard SVGs, utility poles, license plates, and 2024–2026 coverage across 116 countries." />
   <meta property="og:type" content="website" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Cpath d='M16 26s-7-5.5-7-11a7 7 0 1 1 14 0c0 5.5-7 11-7 11z' fill='none' stroke='%23ffffff' stroke-width='2.4'/%3E%3Ccircle cx='16' cy='15' r='2.6' fill='%23ffffff'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="./styles.css" />
@@ -48,6 +48,10 @@
       --chart-4: #a78bfa;
       --chart-5: #fb7185;
       --chart-6: #22d3ee;
+      --stage-bg: linear-gradient(180deg, #dde5ef 0%, #c8d4e3 100%);
+      --stage-grid: rgba(15, 23, 42, 0.06);
+      --stage-fg: #1e293b;
+      --stage-border: #94a3b8;
     }
     [data-theme="light"] {
       color-scheme: light;
@@ -74,6 +78,10 @@
       --chart-4: #7c3aed;
       --chart-5: #e11d48;
       --chart-6: #0891b2;
+      --stage-bg: linear-gradient(180deg, #e8eef5 0%, #d5dfec 100%);
+      --stage-grid: rgba(15, 23, 42, 0.055);
+      --stage-fg: #0f172a;
+      --stage-border: #cbd5e1;
     }
     body {
       font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -84,7 +92,6 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* Sleek scrollbars inside desktop clue dock */
     .thin-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
     .thin-scroll::-webkit-scrollbar-track { background: transparent; }
     .thin-scroll::-webkit-scrollbar-thumb {
@@ -99,6 +106,31 @@
         max-height: calc(100vh - 122px);
         overflow-y: auto;
       }
+    }
+
+    /* Technical inspection stage so dark caps, white posts, wires & FRONT/BACK labels pop sharply */
+    .svg-stage {
+      background-color: #d8e2ee;
+      background-image:
+        linear-gradient(to right, var(--stage-grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--stage-grid) 1px, transparent 1px),
+        var(--stage-bg);
+      background-size: 16px 16px, 16px 16px, 100% 100%;
+      color: var(--stage-fg);
+      border: 1px solid var(--stage-border);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    }
+    .svg-stage-sm {
+      background: var(--stage-bg);
+      color: var(--stage-fg);
+      border: 1px solid var(--stage-border);
+    }
+
+    /* New / Returned 2024-26 badge */
+    .badge-new {
+      background: rgba(52, 211, 153, 0.16);
+      color: var(--success);
+      border: 1px solid var(--success);
     }
 
     /* Underline tab bar */
@@ -156,7 +188,6 @@
       box-shadow: 0 8px 24px -12px rgba(0, 0, 0, 0.28);
     }
 
-    /* Accordion sections */
     details.dock-sec > summary {
       list-style: none;
       cursor: pointer;
@@ -166,9 +197,8 @@
     details.dock-sec .chev { transition: transform 0.15s ease; }
     details.dock-sec[open] .chev { transform: rotate(180deg); }
 
-    /* Drawer overlay */
     .overlay-bg {
-      background: rgba(0, 0, 0, 0.52);
+      background: rgba(0, 0, 0, 0.56);
       backdrop-filter: blur(3px);
     }
     @keyframes slideInRight {
@@ -182,7 +212,6 @@
     .drawer-panel { animation: slideInRight 0.18s ease-out; }
     .fade-up { animation: fadeUp 0.18s ease-out; }
 
-    /* Inputs */
     input[type="text"], input[type="search"], select {
       background: var(--content);
       color: var(--foreground);
@@ -193,7 +222,6 @@
       outline-offset: 1px;
     }
 
-    /* Continent indicator dots using semantic chart palette */
     .dot-Europe { background: var(--chart-1); }
     .dot-Asia { background: var(--chart-2); }
     .dot-Africa { background: var(--chart-3); }
@@ -207,9 +235,7 @@
   <!-- UNIFIED SLIM HEADER -->
   <header class="sticky top-0 z-30 bg-[var(--card)] border-b border-[var(--border)]">
     <div class="max-w-[1440px] mx-auto px-3 sm:px-5">
-      <!-- Top Row -->
       <div class="h-14 flex items-center justify-between gap-3">
-        <!-- Brand -->
         <button type="button" id="brandHomeBtn" class="flex items-center gap-2.5 shrink-0 cursor-pointer text-left">
           <div class="w-8 h-8 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center shrink-0">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -218,27 +244,28 @@
             </svg>
           </div>
           <div class="hidden sm:block leading-tight">
-            <div class="text-sm font-extrabold tracking-tight">GeoClue</div>
-            <div class="text-xs text-[var(--muted-foreground)]">GeoHints · GeoTips</div>
+            <div class="text-sm font-extrabold tracking-tight flex items-center gap-1.5">
+              <span>GeoClue</span>
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--primary)]">v2</span>
+            </div>
+            <div id="brandSubCount" class="text-xs text-[var(--muted-foreground)]">Verified · 116 regions</div>
           </div>
         </button>
 
-        <!-- Command Search Bar -->
         <div class="flex-1 max-w-md relative">
           <svg class="w-3.5 h-3.5 text-[var(--muted-foreground)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
             <circle cx="11" cy="11" r="7"></circle>
             <path d="m20 20-3.5-3.5"></path>
           </svg>
-          <input id="globalSearch" type="search" placeholder="Search clue, .tld, sign, tree, country… (/)" class="w-full pl-8 pr-3 py-1.5 rounded-full text-xs" />
+          <input id="globalSearch" type="search" placeholder="Search clue, .tld, sign, pole, plate, country… (/)" class="w-full pl-8 pr-3 py-1.5 rounded-full text-xs" />
         </div>
 
-        <!-- Live Match Meter & Reset -->
         <div class="flex items-center gap-2 shrink-0">
           <div class="flex items-center gap-2 px-2.5 py-1 rounded-full bg-[var(--content)] border border-[var(--border)]">
             <div class="hidden md:block w-14 h-1.5 rounded-full bg-[var(--card-border)] overflow-hidden" aria-hidden="true">
               <div id="matchBarFill" class="h-full bg-[var(--primary)] transition-all duration-200" style="width: 100%;"></div>
             </div>
-            <span id="headerMatchCount" class="text-xs font-mono font-bold tabular-nums whitespace-nowrap">94 / 94</span>
+            <span id="headerMatchCount" class="text-xs font-mono font-bold tabular-nums whitespace-nowrap">—</span>
           </div>
           <button id="headerResetBtn" type="button" class="hidden px-2.5 py-1 rounded-full text-xs font-semibold border border-[var(--border)] bg-[var(--content)] hover:border-[var(--error)] hover:text-[var(--error)] cursor-pointer transition-colors">
             Reset
@@ -252,7 +279,6 @@
         </div>
       </div>
 
-      <!-- Underline Tab Bar -->
       <nav id="tabBar" role="tablist" aria-label="Main sections" class="flex items-center gap-1 overflow-x-auto no-scrollbar -mx-1 px-1">
         <button role="tab" type="button" data-tab="solver" aria-selected="true" class="nav-tab whitespace-nowrap px-3 py-2 text-xs font-semibold rounded-t-md cursor-pointer shrink-0 flex items-center gap-1.5">
           <span>🎯</span><span>Solver</span>
@@ -289,7 +315,6 @@
 
     <!-- ==================== TAB 1: VISUAL LIVE SOLVER ==================== -->
     <section id="panel-solver" role="tabpanel" class="space-y-3.5">
-      <!-- Mobile filter drawer toggle -->
       <div class="flex items-center justify-between gap-2 lg:hidden">
         <button id="mobileDockToggle" type="button" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer flex items-center gap-1.5">
           <span>Clue Picker</span>
@@ -316,7 +341,6 @@
               <svg class="chev w-3.5 h-3.5 text-[var(--muted-foreground)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
             </summary>
             <div class="px-3.5 pb-3.5 space-y-3">
-              <!-- Driving side visual toggle -->
               <div class="grid grid-cols-2 gap-2" data-filter-group="drive">
                 <button type="button" data-val="left" class="swatch rounded-xl px-2.5 py-2 text-xs font-bold cursor-pointer flex items-center justify-center gap-1.5">
                   <span class="text-sm">◀</span><span>Drive Left</span><span class="font-mono opacity-60">LHT</span>
@@ -326,7 +350,6 @@
                 </button>
               </div>
 
-              <!-- Hemisphere / Sun visual toggle -->
               <div class="grid grid-cols-2 gap-2" data-filter-group="hemisphere">
                 <button type="button" data-val="north" class="swatch rounded-xl px-2.5 py-2 text-xs font-semibold cursor-pointer flex flex-col items-center leading-tight">
                   <span>☀ Sun South</span>
@@ -338,24 +361,22 @@
                 </button>
               </div>
 
-              <!-- Domain quick input -->
               <div class="space-y-1.5">
                 <div class="flex items-center gap-1.5">
                   <span class="text-xs font-bold font-mono text-[var(--muted-foreground)] pl-1">www.site.</span>
-                  <input id="f-domain" type="text" placeholder="ro, lk, ee, za…" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg text-xs font-mono font-bold" />
+                  <input id="f-domain" type="text" placeholder="ro, om, na, ge, py…" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg text-xs font-mono font-bold" />
                 </div>
                 <div class="flex flex-wrap gap-1">
                   <button type="button" data-tld-quick="ro" class="px-1.5 py-0.5 rounded bg-[var(--content)] border border-[var(--card-border)] text-xs font-mono hover:border-[var(--primary)] cursor-pointer">.ro</button>
-                  <button type="button" data-tld-quick="hu" class="px-1.5 py-0.5 rounded bg-[var(--content)] border border-[var(--card-border)] text-xs font-mono hover:border-[var(--primary)] cursor-pointer">.hu</button>
-                  <button type="button" data-tld-quick="pl" class="px-1.5 py-0.5 rounded bg-[var(--content)] border border-[var(--card-border)] text-xs font-mono hover:border-[var(--primary)] cursor-pointer">.pl</button>
+                  <button type="button" data-tld-quick="om" class="px-1.5 py-0.5 rounded bg-[var(--content)] border border-[var(--card-border)] text-xs font-mono hover:border-[var(--primary)] cursor-pointer">.om</button>
+                  <button type="button" data-tld-quick="na" class="px-1.5 py-0.5 rounded bg-[var(--content)] border border-[var(--card-border)] text-xs font-mono hover:border-[var(--primary)] cursor-pointer">.na</button>
+                  <button type="button" data-tld-quick="ge" class="px-1.5 py-0.5 rounded bg-[var(--content)] border border-[var(--card-border)] text-xs font-mono hover:border-[var(--primary)] cursor-pointer">.ge</button>
+                  <button type="button" data-tld-quick="py" class="px-1.5 py-0.5 rounded bg-[var(--content)] border border-[var(--card-border)] text-xs font-mono hover:border-[var(--primary)] cursor-pointer">.py</button>
                   <button type="button" data-tld-quick="lk" class="px-1.5 py-0.5 rounded bg-[var(--content)] border border-[var(--card-border)] text-xs font-mono hover:border-[var(--primary)] cursor-pointer">.lk</button>
                   <button type="button" data-tld-quick="za" class="px-1.5 py-0.5 rounded bg-[var(--content)] border border-[var(--card-border)] text-xs font-mono hover:border-[var(--primary)] cursor-pointer">.za</button>
-                  <button type="button" data-tld-quick="ee" class="px-1.5 py-0.5 rounded bg-[var(--content)] border border-[var(--card-border)] text-xs font-mono hover:border-[var(--primary)] cursor-pointer">.ee</button>
-                  <button type="button" data-tld-quick="br" class="px-1.5 py-0.5 rounded bg-[var(--content)] border border-[var(--card-border)] text-xs font-mono hover:border-[var(--primary)] cursor-pointer">.br</button>
                 </div>
               </div>
 
-              <!-- Continent chips -->
               <div class="flex flex-wrap gap-1.5" data-filter-group="continent">
                 <button type="button" data-val="Europe" class="swatch px-2.5 py-1 rounded-full text-xs font-semibold cursor-pointer flex items-center gap-1.5"><span class="w-2 h-2 rounded-full dot-Europe"></span>Europe</button>
                 <button type="button" data-val="Asia" class="swatch px-2.5 py-1 rounded-full text-xs font-semibold cursor-pointer flex items-center gap-1.5"><span class="w-2 h-2 rounded-full dot-Asia"></span>Asia</button>
@@ -384,15 +405,15 @@
               </div>
               <div>
                 <div class="text-xs text-[var(--muted-foreground)] mb-1.5 font-medium">Curve Chevrons</div>
-                <div id="dockChevrons" class="grid grid-cols-3 gap-1.5"></div>
+                <div id="dockChevrons" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 gap-1.5"></div>
               </div>
             </div>
           </details>
 
-          <!-- 3. LICENSE PLATES (VISUAL GRID) -->
+          <!-- 3. LICENSE PLATES -->
           <details open class="dock-sec border-b border-[var(--card-border)]">
             <summary class="px-3.5 py-2.5 flex items-center justify-between text-xs font-bold">
-              <span class="flex items-center gap-2">License Plate <span id="badge-plate" class="hidden w-2 h-2 rounded-full bg-[var(--primary)]"></span></span>
+              <span class="flex items-center gap-2"><span id="dockPlateTitle">License Plates</span> <span id="badge-plate" class="hidden w-2 h-2 rounded-full bg-[var(--primary)]"></span></span>
               <svg class="chev w-3.5 h-3.5 text-[var(--muted-foreground)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
             </summary>
             <div class="px-3.5 pb-3.5">
@@ -400,10 +421,10 @@
             </div>
           </details>
 
-          <!-- 4. BOLLARDS (VISUAL GRID) -->
+          <!-- 4. BOLLARDS -->
           <details class="dock-sec border-b border-[var(--card-border)]">
             <summary class="px-3.5 py-2.5 flex items-center justify-between text-xs font-bold">
-              <span class="flex items-center gap-2">Bollards (28 visual styles) <span id="badge-bollard" class="hidden w-2 h-2 rounded-full bg-[var(--primary)]"></span></span>
+              <span class="flex items-center gap-2"><span id="dockBollardTitle">Bollards</span> <span id="badge-bollard" class="hidden w-2 h-2 rounded-full bg-[var(--primary)]"></span></span>
               <svg class="chev w-3.5 h-3.5 text-[var(--muted-foreground)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
             </summary>
             <div class="px-3.5 pb-3.5">
@@ -411,10 +432,10 @@
             </div>
           </details>
 
-          <!-- 5. UTILITY POLES (VISUAL GRID) -->
+          <!-- 5. UTILITY POLES -->
           <details class="dock-sec border-b border-[var(--card-border)]">
             <summary class="px-3.5 py-2.5 flex items-center justify-between text-xs font-bold">
-              <span class="flex items-center gap-2">Utility Poles (11 styles) <span id="badge-pole" class="hidden w-2 h-2 rounded-full bg-[var(--primary)]"></span></span>
+              <span class="flex items-center gap-2"><span id="dockPoleTitle">Utility Poles</span> <span id="badge-pole" class="hidden w-2 h-2 rounded-full bg-[var(--primary)]"></span></span>
               <svg class="chev w-3.5 h-3.5 text-[var(--muted-foreground)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
             </summary>
             <div class="px-3.5 pb-3.5">
@@ -453,14 +474,14 @@
 
         <!-- RIGHT LIVE RESULTS STAGE -->
         <div class="lg:col-span-8 xl:col-span-8 space-y-3.5 min-w-0">
-          <!-- Funnel Status & Controls Bar -->
           <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="min-w-0">
-                <h1 id="resultsTitle" class="text-sm sm:text-base font-extrabold tracking-tight truncate">94 Official Coverage Locations</h1>
+                <h1 id="resultsTitle" class="text-sm sm:text-base font-extrabold tracking-tight truncate">Official Coverage Regions</h1>
                 <p id="resultsSubtitle" class="text-xs text-[var(--muted-foreground)]">Tap any visual clue on the left to narrow your drop in real time.</p>
               </div>
               <div class="flex items-center gap-2 shrink-0">
+                <button id="newOnlyBtn" type="button" class="swatch px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap" data-active="false">NEW 2024–26</button>
                 <div class="hidden lg:inline-flex rounded-lg border border-[var(--border)] bg-[var(--content)] p-0.5 text-xs">
                   <button type="button" data-mode="strict" class="mode-btn px-2.5 py-1 rounded-md font-semibold cursor-pointer">Strict</button>
                   <button type="button" data-mode="ranked" class="mode-btn px-2.5 py-1 rounded-md font-semibold cursor-pointer">Ranked</button>
@@ -473,23 +494,17 @@
               </div>
             </div>
 
-            <!-- Active clue chips -->
             <div id="activeCluesBar" class="hidden flex flex-wrap items-center gap-1.5 pt-2 border-t border-[var(--card-border)]"></div>
 
-            <!-- Quick Mix-Up Comparison Strip -->
             <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1">
               <span class="text-xs font-semibold text-[var(--muted-foreground)] whitespace-nowrap mr-0.5">Compare:</span>
               <div id="confusionStrip" class="flex items-center gap-1.5"></div>
             </div>
           </div>
 
-          <!-- Single Exact Match Hero Card (shown when narrowed to 1!) -->
           <div id="heroMatchBox" class="hidden"></div>
-
-          <!-- Visual Results Grid -->
           <div id="resultsGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3"></div>
 
-          <!-- Empty State -->
           <div id="noResultsBox" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-2xl p-8 text-center space-y-3">
             <div class="text-3xl" aria-hidden="true">🧭</div>
             <div class="space-y-1">
@@ -510,8 +525,8 @@
     <section id="panel-bollards" role="tabpanel" class="hidden space-y-4">
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 class="text-base font-extrabold">Bollard Visual Gallery</h2>
-          <p class="text-xs text-[var(--muted-foreground)]">28 standardized roadside delineators. Click any card to apply it straight into the Live Solver.</p>
+          <h2 class="text-base font-extrabold">Bollard Technical Spec Gallery (Front &amp; Back)</h2>
+          <p id="bollardsSub" class="text-xs text-[var(--muted-foreground)]">Verified roadside delineators showing real FRONT vs BACK reflectors. Click any card to apply it in the Solver.</p>
         </div>
         <input id="bollardFilterInput" type="search" placeholder="Filter by country or color…" class="px-3 py-1.5 rounded-full text-xs w-52" />
       </div>
@@ -522,7 +537,7 @@
     <section id="panel-poles" role="tabpanel" class="hidden space-y-4">
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4">
         <h2 class="text-base font-extrabold">Utility &amp; Electricity Poles</h2>
-        <p class="text-xs text-[var(--muted-foreground)]">Your best rural clue when signs are missing. Spot holes, painted bases, stripes, or ladder frames and click to filter.</p>
+        <p id="polesSub" class="text-xs text-[var(--muted-foreground)]">Architectural silhouettes with insulators, crossbars, holes, and paint bands. Click any card to filter.</p>
       </div>
       <div id="polesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
     </section>
@@ -559,31 +574,28 @@
     <section id="panel-plates" role="tabpanel" class="hidden space-y-4">
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4">
         <h2 class="text-base font-extrabold">License Plates Through the Blur</h2>
-        <p class="text-xs text-[var(--muted-foreground)]">Recognize color bands, aspect ratios, and front/rear mismatches even when text is blurred. Click any plate to filter in Solver.</p>
+        <p id="platesSub" class="text-xs text-[var(--muted-foreground)]">Authentic color bands, borders, strips, and front/rear pairs (incl. EU vs non-star strips, IN HSRP, OM 3-panel, QA maroon, Mercosur). Click to filter.</p>
       </div>
       <div id="platesGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3"></div>
     </section>
 
     <!-- ==================== TAB 6: CAR & CAMERA META ==================== -->
     <section id="panel-cars" role="tabpanel" class="hidden space-y-4">
-      <!-- Visual Sun Compass + Camera Gen Timeline -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 flex flex-col sm:flex-row lg:flex-col xl:flex-row items-center gap-4">
-          <div class="shrink-0 bg-[var(--content)] rounded-xl border border-[var(--card-border)] p-3">
+          <div class="shrink-0 svg-stage rounded-xl p-3">
             <svg width="150" height="150" viewBox="0 0 150 150" aria-label="Sun position hemisphere compass diagram">
-              <circle cx="75" cy="75" r="60" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.25"/>
-              <line x1="75" y1="15" x2="75" y2="135" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3" opacity="0.25"/>
-              <line x1="15" y1="75" x2="135" y2="75" stroke="currentColor" stroke-width="1" opacity="0.35"/>
-              <!-- Red North needle -->
+              <circle cx="75" cy="75" r="60" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.28"/>
+              <line x1="75" y1="15" x2="75" y2="135" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3" opacity="0.28"/>
+              <line x1="15" y1="75" x2="135" y2="75" stroke="currentColor" stroke-width="1" opacity="0.38"/>
               <polygon points="75,30 82,75 68,75" fill="#dc2626"/>
-              <polygon points="75,120 82,75 68,75" fill="currentColor" opacity="0.3"/>
-              <!-- Sun icons -->
-              <circle cx="75" cy="18" r="7" fill="#facc15" stroke="#ca8a04" stroke-width="1.5"/>
-              <text x="75" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">N</text>
-              <circle cx="75" cy="132" r="7" fill="#facc15" stroke="#ca8a04" stroke-width="1.5"/>
-              <text x="75" y="114" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">S</text>
-              <text x="16" y="79" text-anchor="start" font-size="12" fill="currentColor" opacity="0.6">W</text>
-              <text x="134" y="79" text-anchor="end" font-size="12" fill="currentColor" opacity="0.6">E</text>
+              <polygon points="75,120 82,75 68,75" fill="currentColor" opacity="0.35"/>
+              <circle cx="75" cy="18" r="7" fill="#facc15" stroke="#a16207" stroke-width="1.5"/>
+              <text x="75" y="42" text-anchor="middle" font-size="12" font-weight="800" fill="currentColor">N</text>
+              <circle cx="75" cy="132" r="7" fill="#facc15" stroke="#a16207" stroke-width="1.5"/>
+              <text x="75" y="114" text-anchor="middle" font-size="12" font-weight="800" fill="currentColor">S</text>
+              <text x="16" y="79" text-anchor="start" font-size="12" font-weight="700" fill="currentColor" opacity="0.7">W</text>
+              <text x="134" y="79" text-anchor="end" font-size="12" font-weight="700" fill="currentColor" opacity="0.7">E</text>
             </svg>
           </div>
           <div class="space-y-2 text-xs leading-relaxed">
@@ -592,15 +604,15 @@
             <div class="space-y-1.5">
               <div class="px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)]"><strong>Sun in South</strong> → Northern Hemisphere</div>
               <div class="px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)]"><strong>Sun in North</strong> → Southern Hemisphere</div>
-              <div class="px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)] text-[var(--muted-foreground)]">Careful near equator (ID, MY, SG, KE, EC, CO).</div>
+              <div class="px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)] text-[var(--muted-foreground)]">Careful near equator (ID, MY, SG, KE, EC, CO, ST).</div>
             </div>
           </div>
         </div>
 
         <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
           <div>
-            <h2 class="text-sm font-extrabold">Camera Generations (GeoTips)</h2>
-            <p class="text-xs text-[var(--muted-foreground)]">Sharpness and blur beneath the car immediately cut out entire regions.</p>
+            <h2 class="text-sm font-extrabold">Camera Generations</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Sharpness, sky rifts, and blur beneath the car cut out entire regions instantly.</p>
           </div>
           <div id="cameraGensGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
         </div>
@@ -621,8 +633,8 @@
           <p class="text-[var(--muted-foreground)]">Focus on country/region clue, route number, and nearest major town name. Remember your direction from spawn so you can backtrack.</p>
         </div>
         <div class="space-y-1">
-          <div class="font-bold text-sm">3. Align the Road</div>
-          <p class="text-[var(--muted-foreground)]">Point the compass straight North and match the exact road angle and curve against the map before locking your pinpoint.</p>
+          <div class="font-bold text-sm">3. Verify 2024–26 Updates</div>
+          <p class="text-[var(--muted-foreground)]">Watch for crisp Gen 4 road coverage in Oman, Namibia, Costa Rica, Paraguay, Cyprus, Bosnia, Kosovo, Georgia, Liechtenstein, Kazakhstan, Lebanon, Nepal &amp; returned Vietnam.</p>
         </div>
       </div>
     </section>
@@ -638,7 +650,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-base font-extrabold">Internet Domains, Phone Codes &amp; Driving Side</h2>
-            <p class="text-xs text-[var(--muted-foreground)]">Click any row to open full country breakdown.</p>
+            <p class="text-xs text-[var(--muted-foreground)]">Click any row to open the full 10-category country breakdown.</p>
           </div>
           <input id="tldSearchInput" type="search" placeholder="Filter .tld, phone, country…" class="px-3 py-1.5 rounded-full text-xs w-56" />
         </div>
@@ -672,7 +684,8 @@
           <button type="button" data-cat="all" class="swatch px-3 py-1 rounded-full text-xs font-semibold cursor-pointer" data-active="true">Mixed</button>
           <button type="button" data-cat="domain" class="swatch px-3 py-1 rounded-full text-xs font-semibold cursor-pointer">Domains</button>
           <button type="button" data-cat="bollard" class="swatch px-3 py-1 rounded-full text-xs font-semibold cursor-pointer">Bollards</button>
-          <button type="button" data-cat="car" class="swatch px-3 py-1 rounded-full text-xs font-semibold cursor-pointer">Car / Meta</button>
+          <button type="button" data-cat="plate" class="swatch px-3 py-1 rounded-full text-xs font-semibold cursor-pointer">Plates</button>
+          <button type="button" data-cat="pole" class="swatch px-3 py-1 rounded-full text-xs font-semibold cursor-pointer">Poles</button>
           <button type="button" data-cat="clue" class="swatch px-3 py-1 rounded-full text-xs font-semibold cursor-pointer">Instant Tells</button>
         </div>
         <div id="drillStage" class="space-y-4"></div>
@@ -680,20 +693,23 @@
     </section>
   </main>
 
-  <!-- SLIDE-OVER COUNTRY DETAIL DRAWER -->
+  <!-- SLIDE-OVER COUNTRY DETAIL DRAWER (10-Category Breakdown) -->
   <div id="countryDrawer" class="hidden fixed inset-0 z-50 overlay-bg flex justify-end" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
-    <div class="drawer-panel bg-[var(--card)] border-l border-[var(--border)] w-full max-w-xl h-full overflow-y-auto thin-scroll p-5 space-y-4">
+    <div class="drawer-panel bg-[var(--card)] border-l border-[var(--border)] w-full max-w-2xl h-full overflow-y-auto thin-scroll p-5 space-y-4">
       <div class="flex items-start justify-between gap-3 border-b border-[var(--card-border)] pb-3 sticky top-0 bg-[var(--card)] -mx-5 -mt-5 px-5 pt-5 z-10">
         <div class="flex items-center gap-3 min-w-0">
           <span id="drawerFlag" class="text-4xl leading-none" aria-hidden="true"></span>
           <div class="min-w-0">
-            <h3 id="drawerTitle" class="text-xl font-extrabold leading-tight truncate"></h3>
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 id="drawerTitle" class="text-xl font-extrabold leading-tight truncate"></h3>
+              <span id="drawerCovBadge" class="hidden px-2 py-0.5 rounded-full text-[11px] font-mono font-bold"></span>
+            </div>
             <p id="drawerMeta" class="text-xs text-[var(--muted-foreground)]"></p>
           </div>
         </div>
         <button id="closeDrawerBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] cursor-pointer shrink-0">✕</button>
       </div>
-      <div id="drawerBody" class="space-y-4"></div>
+      <div id="drawerBody" class="space-y-3.5"></div>
     </div>
   </div>
 
@@ -711,506 +727,16 @@
     </div>
   </div>
 
+  <footer class="max-w-[1440px] mx-auto px-3 sm:px-5 py-6 text-center text-xs text-[var(--muted-foreground)] border-t border-[var(--card-border)] mt-6">
+    GeoClue v2 · Verified against <span class="font-mono">geomastr.com</span>, <span class="font-mono">signlore.org</span>, <span class="font-mono">buffl.co</span>, <span class="font-mono">geometas.com</span> &amp; 2024–2026 Google Street View coverage updates.
+  </footer>
+
+<script src="./data.js"></script>
 <script>
-// =========================================================================
-// INLINE SVG GENERATORS
-// =========================================================================
-function bollardSVG(id, size = 'md') {
-  const dims = size === 'xs' ? [22, 30] : size === 'sm' ? [34, 44] : [52, 72];
-  const [w, h] = dims;
-  const wrap = (inner) => `<svg width="${w}" height="${h}" viewBox="0 0 60 88" aria-hidden="true">${inner}</svg>`;
-  const base = `<rect x="0" y="76" width="60" height="12" fill="currentColor" opacity="0.14" rx="2"/>`;
-  switch (id) {
-    case 'fr-red-top': return wrap(base + `<path d="M22 76V22a8 8 0 0 1 16 0v54z" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/><rect x="22" y="26" width="16" height="14" fill="#dc2626"/>`);
-    case 'pl-red-band': return wrap(base + `<rect x="22" y="14" width="16" height="62" rx="2" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/><rect x="22" y="28" width="16" height="16" fill="#dc2626"/><rect x="26" y="32" width="8" height="8" fill="#fca5a5" opacity="0.7"/>`);
-    case 'cz-sk-orange': return wrap(base + `<rect x="22" y="14" width="16" height="62" rx="2" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/><rect x="22" y="24" width="16" height="6" fill="#ea580c"/><rect x="22" y="34" width="16" height="6" fill="#ea580c"/>`);
-    case 'hu-red-white': return wrap(base + `<rect x="16" y="16" width="12" height="60" rx="1" fill="#f8fafc" stroke="#475569" stroke-width="1.2"/><rect x="16" y="26" width="12" height="12" fill="#1e293b"/><rect x="19" y="29" width="6" height="6" fill="#dc2626"/><rect x="33" y="16" width="12" height="60" rx="1" fill="#f8fafc" stroke="#475569" stroke-width="1.2"/><rect x="33" y="26" width="12" height="12" fill="#1e293b"/><rect x="36" y="29" width="6" height="6" fill="#f8fafc"/>`);
-    case 'at-black-red': return wrap(base + `<path d="M22 76V20l16-6v62z" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/><path d="M22 20l16-6v16H22z" fill="#111827"/><rect x="27" y="21" width="6" height="16" fill="#dc2626"/>`);
-    case 'de-black-top': return wrap(base + `<rect x="22" y="14" width="16" height="62" rx="2" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/><path d="M22 18l16-4v22l-16 4z" fill="#111827"/><rect x="27" y="20" width="6" height="14" fill="#f8fafc"/>`);
-    case 'it-bw': return wrap(base + `<rect x="22" y="14" width="16" height="62" rx="2" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/><rect x="22" y="14" width="16" height="14" fill="#111827"/><rect x="27" y="34" width="6" height="12" fill="#dc2626"/><path d="M22 54l16-6v8l-16 6z" fill="#111827"/>`);
-    case 'is-yellow': return wrap(base + `<rect x="23" y="12" width="14" height="64" rx="2" fill="#facc15" stroke="#854d0e" stroke-width="1.4"/><rect x="26" y="20" width="8" height="8" fill="#f8fafc" stroke="#64748b" stroke-width="0.6"/>`);
-    case 'se-black-white': return wrap(base + `<rect x="23" y="14" width="14" height="62" rx="2" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/><rect x="23" y="26" width="14" height="14" fill="#111827"/><rect x="27" y="29" width="6" height="8" fill="#f8fafc"/>`);
-    case 'fi-bw-rect': return wrap(base + `<rect x="23" y="14" width="14" height="62" rx="2" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/><rect x="23" y="14" width="14" height="14" fill="#111827"/><rect x="27" y="32" width="6" height="10" fill="#111827"/>`);
-    case 'dk-orange': return wrap(base + `<rect x="22" y="18" width="16" height="58" rx="2" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/><path d="M22 18h16v14H22z" fill="#111827"/><rect x="26" y="30" width="8" height="12" fill="#f97316"/>`);
-    case 'es-pt-yellow': return wrap(base + `<rect x="22" y="14" width="16" height="62" rx="2" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/><rect x="22" y="24" width="16" height="12" fill="#111827"/><rect x="26" y="27" width="8" height="6" fill="#eab308"/>`);
-    case 'uk-large-red': return wrap(base + `<rect x="20" y="22" width="20" height="54" rx="2" fill="#1e293b" stroke="#0f172a" stroke-width="1"/><rect x="23" y="28" width="14" height="14" rx="1" fill="#dc2626"/>`);
-    case 'ie-green': return wrap(base + `<rect x="19" y="26" width="22" height="50" rx="3" fill="#166534" stroke="#14532d" stroke-width="1.4"/><rect x="23" y="34" width="14" height="6" fill="#facc15"/>`);
-    case 'baltic-slant': return wrap(base + `<rect x="22" y="14" width="16" height="62" rx="2" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/><path d="M22 28l16-8v14l-16 8z" fill="#111827"/><rect x="27" y="27" width="6" height="8" fill="#f97316"/>`);
-    case 'ru-ua-stripe': return wrap(base + `<rect x="23" y="14" width="14" height="62" rx="2" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/><path d="M23 26l14-6v10l-14 6z" fill="#111827"/><rect x="26" y="25" width="8" height="5" fill="#dc2626"/>`);
-    case 'au-flat-red': return wrap(base + `<rect x="25" y="12" width="10" height="64" fill="#f8fafc" stroke="#475569" stroke-width="1.4"/><rect x="27" y="20" width="6" height="14" fill="#dc2626"/>`);
-    case 'nz-red-wrap': return wrap(base + `<rect x="24" y="14" width="12" height="62" rx="2" fill="#f8fafc" stroke="#475569" stroke-width="1.4"/><rect x="24" y="24" width="12" height="10" fill="#dc2626"/><rect x="24" y="38" width="12" height="4" fill="#1e293b"/>`);
-    case 'kr-yellow-dot': return wrap(base + `<rect x="24" y="14" width="12" height="62" rx="2" fill="#f8fafc" stroke="#475569" stroke-width="1.4"/><rect x="24" y="22" width="12" height="10" fill="#111827"/><circle cx="30" cy="27" r="3" fill="#facc15"/>`);
-    case 'jp-white-yellow': return wrap(base + `<rect x="25" y="16" width="10" height="60" fill="#f8fafc" stroke="#475569" stroke-width="1.4"/><circle cx="30" cy="22" r="7" fill="#facc15" stroke="#475569" stroke-width="1.4"/><circle cx="30" cy="22" r="4" fill="#f8fafc"/>`);
-    case 'tw-slim-circle': return wrap(base + `<rect x="27" y="22" width="6" height="54" fill="#94a3b8" stroke="#475569" stroke-width="1"/><circle cx="30" cy="18" r="8" fill="#ea580c" stroke="#f8fafc" stroke-width="2"/>`);
-    case 'bw-stripe': return wrap(base + `<rect x="21" y="18" width="18" height="58" rx="1" fill="#f8fafc" stroke="#475569" stroke-width="1.4"/><rect x="21" y="26" width="18" height="9" fill="#111827"/><rect x="21" y="44" width="18" height="9" fill="#111827"/><rect x="21" y="62" width="18" height="9" fill="#111827"/>`);
-    case 'rw-stripe': return wrap(base + `<rect x="21" y="18" width="18" height="58" rx="1" fill="#f8fafc" stroke="#475569" stroke-width="1.4"/><rect x="21" y="26" width="18" height="9" fill="#dc2626"/><rect x="21" y="44" width="18" height="9" fill="#dc2626"/><rect x="21" y="62" width="18" height="9" fill="#dc2626"/>`);
-    case 'my-red-rect': return wrap(base + `<rect x="22" y="20" width="16" height="56" rx="1" fill="#f8fafc" stroke="#475569" stroke-width="1.4"/><rect x="25" y="26" width="10" height="14" fill="#dc2626"/>`);
-    case 'ro-km-post': return wrap(base + `<path d="M18 76V28a12 12 0 0 1 24 0v48z" fill="#e2e8f0" stroke="#475569" stroke-width="1.4"/><path d="M18 32a12 12 0 0 1 24 0v6H18z" fill="#dc2626"/><rect x="22" y="44" width="16" height="10" fill="#dc2626"/><text x="30" y="53" font-size="12" font-weight="700" text-anchor="middle" fill="#fff">6</text>`);
-    case 'lk-km-post': return wrap(base + `<path d="M18 76V28a12 12 0 0 1 24 0v48z" fill="#f8fafc" stroke="#475569" stroke-width="1.4"/><rect x="18" y="54" width="24" height="22" fill="#111827"/><text x="30" y="42" font-size="12" font-weight="700" text-anchor="middle" fill="#111827">KM</text>`);
-    case 'ec-two-rings': return wrap(base + `<rect x="22" y="18" width="16" height="58" rx="1" fill="#f8fafc" stroke="#475569" stroke-width="1.4"/><rect x="22" y="26" width="16" height="7" fill="#dc2626"/><rect x="22" y="40" width="16" height="7" fill="#dc2626"/>`);
-    case 'tr-red-rect': return wrap(base + `<rect x="22" y="16" width="16" height="60" rx="2" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/><rect x="22" y="24" width="16" height="14" fill="#111827"/><rect x="26" y="27" width="8" height="8" fill="#dc2626"/>`);
-    default: return wrap(base + `<rect x="23" y="16" width="14" height="60" rx="2" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>`);
-  }
-}
-
-function poleSVG(id, size = 'md') {
-  const [w, h] = size === 'sm' ? [34, 48] : [60, 82];
-  const wrap = (inner) => `<svg width="${w}" height="${h}" viewBox="0 0 64 86" aria-hidden="true">${inner}</svg>`;
-  const wires = `<path d="M2 14h60M2 22h60" stroke="#475569" stroke-width="1.2" opacity="0.55"/>`;
-  const ground = `<rect x="0" y="78" width="64" height="8" fill="currentColor" opacity="0.14" rx="2"/>`;
-  switch (id) {
-    case 'holes': return wrap(wires + ground + `<rect x="25" y="10" width="14" height="68" fill="#cbd5e1" stroke="#475569" stroke-width="1.3"/><rect x="29" y="18" width="6" height="7" rx="1" fill="#334155"/><rect x="29" y="30" width="6" height="7" rx="1" fill="#334155"/><rect x="29" y="42" width="6" height="7" rx="1" fill="#334155"/><rect x="29" y="54" width="6" height="7" rx="1" fill="#334155"/>`);
-    case 'holes-yellow': return wrap(wires + ground + `<rect x="25" y="10" width="14" height="68" fill="#cbd5e1" stroke="#475569" stroke-width="1.3"/><rect x="29" y="16" width="6" height="6" fill="#334155"/><rect x="29" y="26" width="6" height="6" fill="#334155"/><rect x="25" y="42" width="14" height="16" fill="#facc15" stroke="#854d0e" stroke-width="0.8"/><rect x="29" y="62" width="6" height="6" fill="#334155"/>`);
-    case 'ladder-aframe': return wrap(wires + ground + `<path d="M29 10L18 78M35 10L46 78" stroke="#94a3b8" stroke-width="5"/><line x1="27" y1="24" x2="37" y2="24" stroke="#64748b" stroke-width="3"/><line x1="25" y1="38" x2="39" y2="38" stroke="#64748b" stroke-width="3"/><line x1="23" y1="52" x2="41" y2="52" stroke="#64748b" stroke-width="3"/><line x1="21" y1="66" x2="43" y2="66" stroke="#64748b" stroke-width="3"/>`);
-    case 'fr-blue-sticker': return wrap(wires + ground + `<rect x="27" y="10" width="10" height="68" fill="#92400e" stroke="#451a03" stroke-width="1.2"/><rect x="27" y="44" width="10" height="9" fill="#2563eb" stroke="#f8fafc" stroke-width="0.8"/>`);
-    case 'tw-stripes': return wrap(wires + ground + `<rect x="25" y="10" width="14" height="68" fill="#cbd5e1" stroke="#475569" stroke-width="1.2"/>` + [36,44,52,60,68].map(y => `<path d="M25 ${y}l14-6v5l-14 6z" fill="#111827"/><path d="M25 ${y+5}l14-6v4l-14 6z" fill="#facc15"/>`).join(''));
-    case 'kr-stripes': return wrap(wires + ground + `<rect x="24" y="10" width="16" height="68" fill="#cbd5e1" stroke="#475569" stroke-width="1.2"/>` + [38,47,56].map(y => `<path d="M24 ${y}l16-6v5l-16 6z" fill="#111827"/><path d="M24 ${y+5}l16-6v4l-16 6z" fill="#facc15"/>`).join('') + `<rect x="24" y="66" width="16" height="12" fill="#94a3b8"/>`);
-    case 'red-base': return wrap(wires + ground + `<rect x="26" y="10" width="12" height="68" fill="#cbd5e1" stroke="#475569" stroke-width="1.2"/><rect x="26" y="54" width="12" height="24" fill="#dc2626"/>`);
-    case 'stepped': return wrap(wires + ground + `<rect x="26" y="10" width="12" height="68" fill="#cbd5e1" stroke="#475569" stroke-width="1.2"/>` + [20,28,36,44,52,60,68].map(y => `<rect x="28" y="${y}" width="8" height="3" fill="#475569"/>`).join(''));
-    case 'bw-striped': return wrap(wires + ground + `<rect x="26" y="10" width="12" height="68" fill="#f8fafc" stroke="#475569" stroke-width="1.2"/>` + [18,34,50,66].map(y => `<rect x="26" y="${y}" width="12" height="8" fill="#111827"/>`).join(''));
-    case 'wood': return wrap(wires + ground + `<rect x="14" y="16" width="36" height="5" fill="#78350f"/><rect x="27" y="10" width="10" height="68" fill="#92400e" stroke="#451a03" stroke-width="1.2"/>`);
-    case 'cl-indent': return wrap(wires + ground + `<rect x="26" y="10" width="12" height="68" fill="#cbd5e1" stroke="#475569" stroke-width="1.2"/><rect x="30" y="20" width="4" height="44" fill="#475569"/>`);
-    default: return wrap(wires + ground + `<rect x="27" y="10" width="10" height="68" fill="#94a3b8" stroke="#475569" stroke-width="1.2"/>`);
-  }
-}
-
-function plateSVG(id, size = 'md') {
-  const [w, h] = size === 'xs' ? [52, 18] : size === 'sm' ? [70, 22] : [116, 36];
-  const wrap = (inner) => `<svg width="${w}" height="${h}" viewBox="0 0 118 36" aria-hidden="true">${inner}</svg>`;
-  switch (id) {
-    case 'eu-blue': return wrap(`<rect x="2" y="4" width="114" height="28" rx="4" fill="#f8fafc" stroke="#334155" stroke-width="2"/><rect x="2" y="4" width="18" height="28" rx="3" fill="#1d4ed8"/><text x="64" y="23" font-size="13" font-family="monospace" font-weight="700" text-anchor="middle" fill="#0f172a">EU 123</text>`);
-    case 'double-blue': return wrap(`<rect x="2" y="4" width="114" height="28" rx="4" fill="#f8fafc" stroke="#334155" stroke-width="2"/><rect x="2" y="4" width="17" height="28" rx="3" fill="#1d4ed8"/><rect x="99" y="4" width="17" height="28" rx="3" fill="#1d4ed8"/><text x="59" y="23" font-size="13" font-family="monospace" font-weight="700" text-anchor="middle" fill="#0f172a">AA 123</text>`);
-    case 'red-strip': return wrap(`<rect x="2" y="4" width="114" height="28" rx="4" fill="#f8fafc" stroke="#334155" stroke-width="2"/><rect x="2" y="4" width="18" height="28" rx="3" fill="#dc2626"/><text x="66" y="23" font-size="13" font-family="monospace" font-weight="700" text-anchor="middle" fill="#0f172a">01 234</text>`);
-    case 'yellow-both': return wrap(`<rect x="2" y="4" width="114" height="28" rx="4" fill="#facc15" stroke="#854d0e" stroke-width="2"/><rect x="2" y="4" width="16" height="28" rx="3" fill="#1d4ed8"/><text x="64" y="23" font-size="13" font-family="monospace" font-weight="700" text-anchor="middle" fill="#0f172a">AB 12C</text>`);
-    case 'white-front-yellow-rear': return wrap(`<rect x="2" y="4" width="54" height="28" rx="3" fill="#f8fafc" stroke="#334155" stroke-width="2"/><text x="29" y="23" font-size="12" font-family="monospace" font-weight="700" text-anchor="middle" fill="#0f172a">F</text><rect x="62" y="4" width="54" height="28" rx="3" fill="#facc15" stroke="#854d0e" stroke-width="2"/><text x="89" y="23" font-size="12" font-family="monospace" font-weight="700" text-anchor="middle" fill="#0f172a">R</text>`);
-    case 'black': return wrap(`<rect x="2" y="4" width="114" height="28" rx="4" fill="#111827" stroke="#64748b" stroke-width="2"/><text x="59" y="23" font-size="13" font-family="monospace" font-weight="700" text-anchor="middle" fill="#f8fafc">WA 123</text>`);
-    case 'red-text': return wrap(`<rect x="2" y="4" width="114" height="28" rx="4" fill="#f8fafc" stroke="#dc2626" stroke-width="2"/><rect x="2" y="4" width="16" height="28" rx="3" fill="#1d4ed8"/><text x="65" y="23" font-size="13" font-family="monospace" font-weight="700" text-anchor="middle" fill="#dc2626">1-AB-2</text>`);
-    case 'red-bg': return wrap(`<rect x="2" y="4" width="114" height="28" rx="4" fill="#dc2626" stroke="#7f1d1d" stroke-width="2"/><text x="59" y="23" font-size="13" font-family="monospace" font-weight="700" text-anchor="middle" fill="#f8fafc">BP 123</text>`);
-    case 'pt-yellow-right': return wrap(`<rect x="2" y="4" width="114" height="28" rx="4" fill="#f8fafc" stroke="#334155" stroke-width="2"/><rect x="2" y="4" width="15" height="28" rx="3" fill="#1d4ed8"/><rect x="99" y="4" width="17" height="28" rx="3" fill="#facc15"/><text x="58" y="23" font-size="13" font-family="monospace" font-weight="700" text-anchor="middle" fill="#0f172a">12-AB</text>`);
-    case 'green-blur': return wrap(`<rect x="2" y="4" width="114" height="28" rx="4" fill="#f8fafc" stroke="#15803d" stroke-width="2"/><rect x="16" y="9" width="86" height="18" rx="4" fill="#22c55e" opacity="0.72"/>`);
-    case 'is-yellow-dot': return wrap(`<rect x="2" y="4" width="114" height="28" rx="4" fill="#f8fafc" stroke="#334155" stroke-width="2"/><rect x="50" y="10" width="18" height="16" rx="2" fill="#facc15"/><text x="26" y="23" font-size="12" font-family="monospace" font-weight="700" text-anchor="middle" fill="#0f172a">AB</text><text x="92" y="23" font-size="12" font-family="monospace" font-weight="700" text-anchor="middle" fill="#0f172a">123</text>`);
-    case 'short-na': return wrap(`<rect x="28" y="2" width="62" height="32" rx="4" fill="#f8fafc" stroke="#334155" stroke-width="2"/><text x="59" y="23" font-size="12" font-family="monospace" font-weight="700" text-anchor="middle" fill="#0f172a">AB 12</text>`);
-    case 'ch-small': return wrap(`<rect x="14" y="5" width="90" height="26" rx="4" fill="#f8fafc" stroke="#334155" stroke-width="2"/><rect x="20" y="10" width="12" height="16" fill="#dc2626"/><path d="M26 12v12M22 18h8" stroke="#fff" stroke-width="2"/><text x="68" y="23" font-size="13" font-family="monospace" font-weight="700" text-anchor="middle" fill="#0f172a">ZH 12</text>`);
-    default: return wrap(`<rect x="2" y="4" width="114" height="28" rx="4" fill="#f8fafc" stroke="#334155" stroke-width="1.5"/><text x="59" y="23" font-size="13" font-family="monospace" font-weight="700" text-anchor="middle" fill="#64748b">WHITE</text>`);
-  }
-}
-
-function roadLineSVG(id, size = 'md') {
-  const [w, h] = size === 'xs' ? [44, 22] : size === 'sm' ? [76, 36] : [116, 54];
-  const bg = `<rect x="0" y="0" width="120" height="60" rx="8" fill="#334155"/>`;
-  let lines = '';
-  switch (id) {
-    case 'all-white': lines = `<line x1="12" y1="0" x2="12" y2="60" stroke="#f8fafc" stroke-width="5"/><line x1="108" y1="0" x2="108" y2="60" stroke="#f8fafc" stroke-width="5"/><line x1="60" y1="0" x2="60" y2="60" stroke="#f8fafc" stroke-width="4.5" stroke-dasharray="10 8"/>`; break;
-    case 'dashed-right': lines = `<line x1="12" y1="0" x2="12" y2="60" stroke="#f8fafc" stroke-width="4" stroke-dasharray="15 10"/><line x1="108" y1="0" x2="108" y2="60" stroke="#f8fafc" stroke-width="5" stroke-dasharray="15 10"/><line x1="60" y1="0" x2="60" y2="60" stroke="#f8fafc" stroke-width="3.5" stroke-dasharray="8 10"/>`; break;
-    case 'yellow-center': lines = `<line x1="12" y1="0" x2="12" y2="60" stroke="#f8fafc" stroke-width="5"/><line x1="108" y1="0" x2="108" y2="60" stroke="#f8fafc" stroke-width="5"/><line x1="60" y1="0" x2="60" y2="60" stroke="#facc15" stroke-width="5.5" stroke-dasharray="10 8"/>`; break;
-    case 'double-yellow': lines = `<line x1="12" y1="0" x2="12" y2="60" stroke="#f8fafc" stroke-width="5"/><line x1="108" y1="0" x2="108" y2="60" stroke="#f8fafc" stroke-width="5"/><line x1="55" y1="0" x2="55" y2="60" stroke="#facc15" stroke-width="4"/><line x1="65" y1="0" x2="65" y2="60" stroke="#facc15" stroke-width="4"/>`; break;
-    case 'yellow-edge': lines = `<line x1="12" y1="0" x2="12" y2="60" stroke="#facc15" stroke-width="5.5"/><line x1="108" y1="0" x2="108" y2="60" stroke="#facc15" stroke-width="5.5"/><line x1="60" y1="0" x2="60" y2="60" stroke="#f8fafc" stroke-width="4.5" stroke-dasharray="10 8"/>`; break;
-    case 'orange-center': lines = `<line x1="12" y1="0" x2="12" y2="60" stroke="#f8fafc" stroke-width="5"/><line x1="108" y1="0" x2="108" y2="60" stroke="#f8fafc" stroke-width="5"/><line x1="60" y1="0" x2="60" y2="60" stroke="#f97316" stroke-width="6"/>`; break;
-    default: lines = `<rect x="0" y="0" width="120" height="60" rx="8" fill="#64748b"/><path d="M0 30h120M40 0v60M80 0v60" stroke="#475569" stroke-width="2" opacity="0.45"/>`;
-  }
-  return `<svg width="${w}" height="${h}" viewBox="0 0 120 60" aria-hidden="true">${bg}${lines}</svg>`;
-}
-
-function chevronSVG(bg, fg, size = 'md') {
-  const [w, h] = size === 'sm' ? [68, 22] : [100, 32];
-  return `<svg width="${w}" height="${h}" viewBox="0 0 104 36" aria-hidden="true">
-    <rect x="1" y="1" width="102" height="34" rx="4" fill="${bg}" stroke="#475569" stroke-width="1.5"/>
-    <path d="M18 6l16 12-16 12h12l16-12-16-12z" fill="${fg}"/>
-    <path d="M46 6l16 12-16 12h12l16-12-16-12z" fill="${fg}"/>
-    <path d="M74 6l16 12-16 12h12l16-12-16-12z" fill="${fg}"/>
-  </svg>`;
-}
-
-// =========================================================================
-// CATALOGS
-// =========================================================================
-const BOLLARD_TYPES = [
-  { id:'fr-red-top', name:'White + red band', note:'France dome-cap post (snowy areas use red cap).', countries:['FR'] },
-  { id:'pl-red-band', name:'Red wrap stripe', note:'Poland white post w/ red band all around.', countries:['PL'] },
-  { id:'cz-sk-orange', name:'Double orange', note:'Czechia & Slovakia front delineator.', countries:['CZ','SK'] },
-  { id:'hu-red-white', name:'Red front / White back', note:'Hungary flat white w/ red/white reflectors.', countries:['HU'] },
-  { id:'at-black-red', name:'Black sloped cap', note:'Austria & Balkans red vertical rectangle.', countries:['AT','SI','HR','ME','MK','RS'] },
-  { id:'de-black-top', name:'Black slant + white', note:'Germany Leitpfosten vertical bar.', countries:['DE'] },
-  { id:'it-bw', name:'Black cap + stripe', note:'Italy & Albania styles.', countries:['IT','AL'] },
-  { id:'is-yellow', name:'All yellow', note:'Iceland bright yellow w/ white reflector.', countries:['IS'] },
-  { id:'se-black-white', name:'Black band + white', note:'Sweden delineator + snow poles.', countries:['SE'] },
-  { id:'fi-bw-rect', name:'Black cap + rect', note:'Finland roadside delineator.', countries:['FI'] },
-  { id:'dk-orange', name:'Black cap + orange', note:'Denmark short white post.', countries:['DK'] },
-  { id:'es-pt-yellow', name:'Black + yellow bar', note:'Spain & Portugal standard.', countries:['ES','PT'] },
-  { id:'uk-large-red', name:'Dark + big red', note:'UK delineator w/ tall red reflector.', countries:['GB'] },
-  { id:'ie-green', name:'Chunky green', note:'Ireland rare rural bollard.', countries:['IE'] },
-  { id:'baltic-slant', name:'Slanted black+orange', note:'Baltics (EE/LV/LT) & Norway.', countries:['EE','LV','LT','NO'] },
-  { id:'ru-ua-stripe', name:'Thin slanted stripe', note:'Russia & Ukraine highway delineator.', countries:['RU','UA'] },
-  { id:'au-flat-red', name:'Flat white + red', note:'Australia flexible flat guide post.', countries:['AU'] },
-  { id:'nz-red-wrap', name:'Red wrap + band', note:'New Zealand round wrap edge post.', countries:['NZ'] },
-  { id:'kr-yellow-dot', name:'Black + yellow dot', note:'South Korea white cylinder.', countries:['KR'] },
-  { id:'jp-white-yellow', name:'Round yellow head', note:'Japan reflective delineator.', countries:['JP'] },
-  { id:'tw-slim-circle', name:'Slim orange disc', note:'Taiwan thin post w/ orange circle.', countries:['TW'] },
-  { id:'my-red-rect', name:'White + red rect', note:'Malaysia short concrete bollard.', countries:['MY'] },
-  { id:'bw-stripe', name:'Black & white stripe', note:'Thailand & Laos delineators.', countries:['TH','LA'] },
-  { id:'rw-stripe', name:'Red & white stripe', note:'Bangladesh striped bollards.', countries:['BD'] },
-  { id:'ro-km-post', name:'Colored KM stone', note:'Romania: Red=DN, Blue=DJ, Yellow=DC.', countries:['RO'] },
-  { id:'lk-km-post', name:'Black-base KM', note:'Sri Lanka white concrete KM marker.', countries:['LK'] },
-  { id:'ec-two-rings', name:'Two red rings', note:'Ecuador white post marker.', countries:['EC'] },
-  { id:'tr-red-rect', name:'Black + red square', note:'Turkey / Bulgaria / Greece.', countries:['TR','BG','GR'] },
-];
-
-const POLE_TYPES = [
-  { id:'holes', name:'Hollow ("holy")', note:'Poland (middle), Hungary (narrow), CZ/SK, Mexico.' },
-  { id:'holes-yellow', name:'Hollow + yellow band', note:'Romania signature thick hollow w/ yellow warning.' },
-  { id:'ladder-aframe', name:'A-frame ladder', note:'Argentina, Uruguay, Brazil short ladder concrete.' },
-  { id:'fr-blue-sticker', name:'Wood + blue sticker', note:'France iconic blue plaque on wooden poles.' },
-  { id:'tw-stripes', name:'Stripes to ground', note:'Taiwan diagonal black/yellow all the way down.' },
-  { id:'kr-stripes', name:'Wide raised band', note:'South Korea black/yellow band above grey base.' },
-  { id:'red-base', name:'Red painted base', note:'Guatemala utility poles painted red at bottom.' },
-  { id:'stepped', name:'Climbing notches', note:'Ecuador (many steps) & Brazil (fewer rungs).' },
-  { id:'bw-striped', name:'B&W striped', note:'Sri Lanka & Peru sign poles, RU/UA/TH bases.' },
-  { id:'wood', name:'Wooden pole', note:'US, CA, UK, IE, AU, NZ, Nordics, MY, ZA.' },
-  { id:'cl-indent', name:'Long vertical indent', note:'Chile signature grooved concrete pole.' },
-];
-
-const PLATE_TYPES = [
-  { id:'eu-blue', name:'EU left blue', note:'Standard white EU plate.' },
-  { id:'double-blue', name:'Double blue', note:'Italy & Albania (sky rifts!).' },
-  { id:'red-strip', name:'Red left strip', note:'Albania (old), Kyrgyzstan, IoM.' },
-  { id:'yellow-both', name:'All yellow', note:'NL, LU, IL, CO, LA.' },
-  { id:'white-front-yellow-rear', name:'W front / Y rear', note:'UK, Hong Kong, Sri Lanka.' },
-  { id:'black', name:'Black plate', note:'MY, SG, BD, TN, MO, ID.' },
-  { id:'red-text', name:'Red text', note:'Belgium white w/ red chars.' },
-  { id:'red-bg', name:'Solid red', note:'Bhutan (visible through blur).' },
-  { id:'pt-yellow-right', name:'Yellow right strip', note:'Portugal EU plate.' },
-  { id:'green-blur', name:'Green blur', note:'Nigeria plate blur tint.' },
-  { id:'is-yellow-dot', name:'Yellow dot', note:'Iceland inspection sticker.' },
-  { id:'short-na', name:'Short boxy', note:'US, CA, MX, GT, JP, TW, GH.' },
-  { id:'ch-small', name:'Swiss crest', note:'Switzerland compact non-EU.' },
-];
-
-const ROAD_LINE_TYPES = [
-  { id:'all-white', short:'All white', name:'All white lines', note:'Europe, Russia, AU, MY, CL.' },
-  { id:'dashed-right', short:'Dashed edge', name:'Dashed right edge', note:'France signature edge line.' },
-  { id:'yellow-center', short:'Yellow ctr', name:'Yellow center + white edge', note:'NZ, KR, TW, TH, BR, CA, NO.' },
-  { id:'double-yellow', short:'Dbl yellow', name:'Double yellow center', note:'USA standard & highways.' },
-  { id:'yellow-edge', short:'Yellow edge', name:'White center + yellow edge', note:'ZA, BW, LS, SZ, IL, JO, AE, IE.' },
-  { id:'orange-center', short:'Orange ctr', name:'Orange / amber center', note:'Indonesia newer Gen 4.' },
-  { id:'unmarked-concrete', short:'Concrete', name:'Unmarked / concrete slabs', note:'Philippines, rural, gravel.' },
-];
-
-const CHEVRON_TYPES = [
-  { id:'black-yellow', bg:'#facc15', fg:'#111827', name:'Black / Yellow', note:'UK, BR, ID, JP, KR, TW, AU, NZ.' },
-  { id:'yellow-black', bg:'#111827', fg:'#facc15', name:'Yellow / Black', note:'FI, GR, EE, LV, BR, SE.' },
-  { id:'white-red', bg:'#dc2626', fg:'#f8fafc', name:'White / Red', note:'RU, UA, CZ, SK, AT, HU, PL.' },
-  { id:'red-white', bg:'#f8fafc', fg:'#dc2626', name:'Red / White', note:'DE, RO, CZ, SK, PL, AT, HR.' },
-  { id:'white-black', bg:'#111827', fg:'#f8fafc', name:'White / Black', note:'UK, IE, NL, CH.' },
-  { id:'white-blue', bg:'#1d4ed8', fg:'#f8fafc', name:'White / Blue', note:'FR, ES, SE.' },
-];
-
-const SCRIPT_META = [
-  { id:'latin', short:'Abc', name:'Latin (Plain)', sample:'Street Road', note:'US, UK, AU, NZ, IE, PH, SG, ID, MY, ZA.' },
-  { id:'latin-diacritics', short:'š č ő', name:'Latin + Accents', sample:'š č ő ű ø å æ ð þ ë ș ğ', note:'Europe, Turkey & accents pinpoint country.' },
-  { id:'cyrillic', short:'Д Ж', name:'Cyrillic', sample:'Д Ж И Щ · І Ї Ґ', note:'RU, UA (І Ї Ґ), BG, RS, ME, MK, MN, KG, KZ.' },
-  { id:'greek', short:'Ω Σ', name:'Greek', sample:'Αθήνα Ω Σ Δ Φ Θ', note:'Greece only.' },
-  { id:'arabic', short:'ع', name:'Arabic', sample:'الشارع طريق', note:'Tunisia, Israel, Jordan, UAE.' },
-  { id:'hebrew', short:'ע', name:'Hebrew', sample:'ירושלים תל אביב', note:'Israel only.' },
-  { id:'hangul', short:'한', name:'Hangul', sample:'서울특별시 고속도로', note:'South Korea only (circles ㅇ).' },
-  { id:'japanese', short:'あ', name:'Japanese', sample:'止まれ 県道 ひらがな', note:'Japan only (Kana + Kanji).' },
-  { id:'chinese', short:'中', name:'Chinese', sample:'台灣 香港 澳門', note:'TW, HK, MO, SG, CN.' },
-  { id:'thai', short:'ก', name:'Thai', sample:'กรุงเทพมหานคร', note:'Thailand (sharp loops).' },
-  { id:'khmer', short:'ខ', name:'Khmer', sample:'ភ្នំពេញ កម្ពុជា', note:'Cambodia (curly wavy tops).' },
-  { id:'lao', short:'ລ', name:'Lao', sample:'ວຽງຈັນ ລາວ', note:'Laos (squat curvy Thai sibling).' },
-  { id:'devanagari', short:'अ', name:'Devanagari', sample:'भारत नई दिल्ली', note:'India & Nepal (top bar).' },
-  { id:'bengali', short:'ব', name:'Bengali', sample:'বাংলাদেশ ঢাকা', note:'Bangladesh & West Bengal.' },
-  { id:'sinhala', short:'සි', name:'Sinhala', sample:'ශ්‍රී ලංකා කොළඹ', note:'Sri Lanka (snail curls).' },
-  { id:'tamil', short:'த', name:'Tamil', sample:'தமிழ்நாடு இலங்கை', note:'S. India, Sri Lanka, Singapore.' },
-  { id:'tibetan', short:'འ', name:'Tibetan', sample:'འབྲུག་ཡུལ་', note:'Bhutan (Dzongkha).' },
-];
-
-const CAR_OPTIONS = [
-  { id:'roof-rack', label:'Roof rack' },
-  { id:'tape', label:'Rack + tape' },
-  { id:'snorkel', label:'Snorkel' },
-  { id:'follow-car', label:'Follow car' },
-  { id:'antenna-long', label:'Long antenna' },
-  { id:'red-car', label:'Red car' },
-  { id:'black-car', label:'Black car' },
-  { id:'white-car', label:'White car' },
-  { id:'blue-gen4', label:'Blue Gen 4' },
-  { id:'sky-rifts', label:'Sky rifts' },
-  { id:'big-blur', label:'Gen 2.5 blur' },
-  { id:'trekker', label:'Trekker' },
-  { id:'pickup', label:'Pickup truck' },
-];
-
-const STREET_WORDS = [
-  { word:'Rue / Av.', country:'France, Belgium, Senegal, Quebec' },
-  { word:'Straße / -str.', country:'Germany, Austria, Switzerland' },
-  { word:'Via / Corso', country:'Italy' },
-  { word:'Calle / Av.', country:'Spain, MX, CO, AR, PE, CL' },
-  { word:'Rua / Av.', country:'Portugal, Brazil, Macau' },
-  { word:'Utca / Út', country:'Hungary' },
-  { word:'Strada / Bld.', country:'Romania' },
-  { word:'Ulica / Ul.', country:'Poland, HR, SI, RS, SK' },
-  { word:'Ulice / Nám.', country:'Czechia' },
-  { word:'Улица / ул.', country:'Russia, Ukraine, Bulgaria, KG, KZ' },
-  { word:'-vej / -gade', country:'Denmark' },
-  { word:'-veien / -gata', country:'Norway' },
-  { word:'-vägen / -gatan', country:'Sweden' },
-  { word:'-tie / -katu', country:'Finland' },
-  { word:'-tee / -tänav', country:'Estonia' },
-  { word:'-iela', country:'Latvia' },
-  { word:'-gatvė / g.', country:'Lithuania' },
-  { word:'-straat / -laan', country:'Netherlands, Belgium' },
-  { word:'Jalan / Jln', country:'Malaysia, Indonesia, Singapore' },
-  { word:'Cadde / Sokak', country:'Turkey' },
-  { word:'Οδός', country:'Greece' },
-];
-
-const CAMERA_GENS = [
-  { gen:'Gen 1', badge:'Obsolete', color:'var(--muted-foreground)', desc:'Very blurry, pixelated early imagery (mostly replaced).' },
-  { gen:'Gen 2', badge:'Halo blur', color:'var(--warning)', desc:'Round halo blur underneath car + washed-out sky bloom.' },
-  { gen:'Gen 2.5', badge:'India Cam', color:'var(--error)', desc:'Huge round bottom blur + low-res stitch (India & parts of Dhaka).' },
-  { gen:'Gen 3 / 4', badge:'Sharp / HDR', color:'var(--success)', desc:'Gen 3 standard sharp; Gen 4 ultra-crisp HDR w/ blue/white/pickup rear.' },
-];
-
-const CAR_METAS = [
-  { filter:'tape', name:'Roof Rack + Black Tape', where:'Ghana', clue:'Black tape wrapped on the front-right roof rack bar = instant Ghana in Africa.' },
-  { filter:'snorkel', name:'Kenya Snorkel', where:'Kenya', clue:'Bulky or sleek snorkel mount on the front-right hood.' },
-  { filter:'follow-car', name:'Follow Car Behind', where:'Nigeria & Tunisia', clue:'Police/SUV trailing behind. Wet green = Nigeria; dry white/black plates = Tunisia.' },
-  { filter:'sky-rifts', name:'Sky Rifts / Tears', where:'Senegal, Albania, Montenegro', clue:'Black jagged camera-stitch lines tearing across the sky.' },
-  { filter:'roof-rack', name:'Bare Roof Rack', where:'GT, SN, MN, LA, KG, DO', clue:'Red-base poles = GT; camping gear = MN; sky rifts = SN; urban = LA.' },
-  { filter:'big-blur', name:'Giant Bottom Blur', where:'India (Gen 2.5), Dhaka', clue:'Look straight down—large blurry disc covering the car.' },
-  { filter:'red-car', name:'Red Google Car', where:'Ukraine (not Donetsk)', clue:'Red car rear + long antenna + Cyrillic І / Ї.' },
-  { filter:'black-car', name:'Black Google Car', where:'AR, UY, RU, JO, PE', clue:'Long antenna in Eurasia = RU; smooth black rear in S. America = AR/UY.' },
-  { filter:'trekker', name:'Trekker / Tripod', where:'NP, CN, LB, PK, trails', clue:'No car—footpath, hiking backpack, or visible tripod.' },
-];
-
-const CONFUSION_PACKS = [
-  { id:'nordics', label:'Nordics', codes:['NO','SE','FI','DK','IS'], desc:'Road center line, yellow sign borders, bollards & suffixes.' },
-  { id:'baltics', label:'Baltics', codes:['EE','LV','LT'], desc:'Diacritics (õ vs ā/ē vs ą/ė), street words (-tee, -iela, -gatvė).' },
-  { id:'central-eu', label:'RO/HU/PL/CZ/SK', codes:['RO','HU','PL','CZ','SK'], desc:'Hollow poles, bollard stripes & stop/street words.' },
-  { id:'uk-ie', label:'UK vs IE', codes:['GB','IE'], desc:'Dashed yellow edge, metric km/h & Gaelic in Ireland.' },
-  { id:'au-nz', label:'AU vs NZ', codes:['AU','NZ'], desc:'White vs yellow center, flat vs wrap bollards, NSW yellow plates.' },
-  { id:'east-asia', label:'JP/KR/TW', codes:['JP','KR','TW'], desc:'Low cam & Kana vs Hangul vs Trad. Chinese & ground stripes.' },
-  { id:'sea', label:'MY/ID/TH/PH', codes:['MY','ID','TH','PH'], desc:'PH is RHT! BERHENTI, Thai script, black plates.' },
-  { id:'south-asia', label:'IN/BD/LK/BT', codes:['IN','BD','LK','BT'], desc:'Gen 2.5 blur, red/white bollards, striped poles, solid red plate.' },
-  { id:'latam', label:'CO/EC/PE/BO', codes:['CO','EC','PE','BO'], desc:'All yellow plates, stepped poles, striped poles, flat Altiplano.' },
-  { id:'southern-af', label:'ZA/BW/LS/SZ', codes:['ZA','BW','LS','SZ'], desc:'Gen 4 sky blue car, highlands vs flat desert, R/M shields.' },
-  { id:'east-west-af', label:'Africa Cars', codes:['KE','UG','GH','NG','SN','TN'], desc:'Solved almost instantly by car rack, snorkel, tape & follow car.' },
-];
-
-// =========================================================================
-// PER-COUNTRY IDENTIFIER SCRIPTS (Real characters, sample text & tells)
-// =========================================================================
-const COUNTRY_SCRIPTS = {
-  AL: { label:'Albanian (Latin)', chars:'Ë ë · Ç ç · Gj Nj Xh Zh', sample:'Rruga · Tiranë · Durrës', note:'Heavy use of ë, j, x, q, k — instant Balkans tell.' },
-  AD: { label:'Catalan', chars:'Ç ç · L·L · À È É Í Ò Ó Ú', sample:'Carrer · Sortida · Andorra la Vella', note:'Middle-dot "l·l" and "Sortida" (exit) = Catalan.' },
-  AT: { label:'German', chars:'Ä ä · Ö ö · Ü ü · ß', sample:'Straße · Gasse · Ausfahrt · Wien', note:'Uses sharp ß (unlike Switzerland which writes ss).' },
-  BE: { label:'Dutch / French / German', chars:'ij · É È Ê Ç', sample:'Rue / Straat · Verkeer / Circulation', note:'Bilingual FR + NL signs in Brussels; Dutch north, French south.' },
-  BG: { label:'Bulgarian (Cyrillic)', chars:'Ъ ъ · Щ щ · Ж Д И Й', sample:'София · ул. · Пловдив', note:'Only EU country with Cyrillic; ends words in -ово / -град.' },
-  HR: { label:'Croatian (Latin)', chars:'Č č · Ć ć · Đ đ · Š š · Ž ž', sample:'Ulica · Zagreb · Cesta · Split', note:'Uses crossed đ (Serbian Latin uses đ too, never cyrillic on official signs).' },
-  CZ: { label:'Czech (Latin)', chars:'Ř ř · Ě ě · Ů ů · Č Š Ž Ý', sample:'Ulice · Náměstí · Brno · Plzeň', note:'Letters ř, ě, and ů (ring-u) separate Czechia from Slovakia.' },
-  DK: { label:'Danish (Latin)', chars:'Æ æ · Ø ø · Å å', sample:'København · -vej · -gade · Indkørsel', note:'Shares æ/ø with Norway (Sweden uses ä/ö instead).' },
-  EE: { label:'Estonian (Latin)', chars:'Õ õ · Ä ä · Ö ö · Ü ü', sample:'Tallinn · -tee · -tänav · Põltsamaa', note:'Unique tilde-o (õ) in Baltics; Finnish-like double vowels.' },
-  FI: { label:'Finnish / Swedish', chars:'Ä ä · Ö ö · aa ii uu yy', sample:'Helsinki · -tie · -katu · Tampere', note:'Long stacked vowels & -tie/-järvi/-mäki endings.' },
-  FR: { label:'French', chars:'É È Ê Ë · Ç · À Ù · Œ', sample:'Rue · Avenue · Sortie · École', note:'"Rue" + circumflex (â ê î ô û) & c-cedilla (ç).' },
-  DE: { label:'German', chars:'Ä ä · Ö ö · Ü ü · ß', sample:'Straße · Autobahn · Ausfahrt · München', note:'Classic ß eszett + capitalized nouns + -straße.' },
-  GR: { label:'Greek', chars:'Γ Δ Θ Λ Ξ Π Σ Φ Ψ Ω', sample:'Αθήνα · Οδός · Θεσσαλονίκη', note:'Only country using the Greek alphabet — instant ID.' },
-  HU: { label:'Hungarian', chars:'Ő ő · Ű ű · Á É Í Ó Ú', sample:'Utca · Győr · Székesfehérvár', note:'Unique DOUBLE acute accents (ő and ű) — dead giveaway.' },
-  IS: { label:'Icelandic', chars:'Ð ð · Þ þ · Æ æ · Ö ö', sample:'Reykjavík · -vegur · -gata · Þór', note:'Letters ð (eth) and þ (thorn) + frequent accents.' },
-  IE: { label:'English / Irish Gaelic', chars:'Á É Í Ó Ú · bh fh mh', sample:'Sráid · Baile Átha Cliath · Go mall', note:'Bilingual road signs: italic Irish Gaelic above English.' },
-  IT: { label:'Italian', chars:'À È É Ì Ò Ù', sample:'Via · Piazza · Uscita · Corso', note:'Words overwhelmingly end in vowels; "Via", "Uscita", "Senso Unico".' },
-  LV: { label:'Latvian (Latin)', chars:'Ā ā · Ē ē · Ī ī · Ū ū · Ģ Ķ Ļ Ņ', sample:'Rīga · -iela · Jūrmala · Liepāja', note:'Long flat macron bars (ā ē ī ū) + comma-below letters.' },
-  LT: { label:'Lithuanian (Latin)', chars:'Ą ą · Ę ę · Ė ė · Į į · Ų ų', sample:'Vilnius · -gatvė · Kaunas · Klaipėda', note:'Ogonek tails (ą ę į ų) + dotted ė — instant Lithuania in Baltics.' },
-  LU: { label:'French / German / Lux.', chars:'É È · Ä Ö Ü · Ë ë', sample:'Rue · -strooss · Lëtzebuerg', note:'Frequent "ë" + French/German mix on official signage.' },
-  MT: { label:'Maltese / English', chars:'Ċ ċ · Ġ ġ · Ħ ħ · Ż ż', sample:'Triq · Valletta · Sliema', note:'Arabic-rooted language written in Latin w/ barred ħ & dotted ċ ġ ż.' },
-  ME: { label:'Montenegrin (Lat./Cyr.)', chars:'Č Ć Đ Š Ž · Љ Њ Ћ Ђ', sample:'Podgorica · Ulica · Crna Gora', note:'Uses both Latin and Cyrillic — look for "Црна Гора / Crna Gora".' },
-  NL: { label:'Dutch', chars:'ij · aa ee oo uu', sample:'-straat · -laan · Uitrit · Fietsers', note:'Distinctive "ij" digraph and double vowels (Breda, Haarlem).' },
-  MK: { label:'Macedonian (Cyrillic)', chars:'Ѓ ѓ · Ќ ќ · Ѕ ѕ · Џ џ · Ј ј', sample:'Скопје · ул. · Охрид', note:'Cyrillic with unique ѓ, ќ, and Latin-looking j/s.' },
-  NO: { label:'Norwegian', chars:'Æ æ · Ø ø · Å å', sample:'Oslo · -vegen · -gata · Sentrum', note:'Shares æ/ø with Denmark (never ä/ö like Sweden).' },
-  PL: { label:'Polish', chars:'Ł ł · Ą ą · Ę ę · Ś Ć Ź Ż Ń Ó', sample:'Ulica · Łódź · Gdańsk · Kraków', note:'Slashed Ł/ł + rz/cz/sz/dz clusters — instant Poland vs CZ/SK.' },
-  PT: { label:'Portuguese', chars:'Ã ã · Õ õ · Ç ç · Á Â É Ê Ó', sample:'Rua · São · Praça · Saída', note:'Tilde vowels (ã õ) + ç — only Portugal & Brazil.' },
-  RO: { label:'Romanian', chars:'Ă ă · Â â · Î î · Ș ș · Ț ț', sample:'Strada · București · România · Piața', note:'Comma-below ș/ț + breve ă (shared w/ Moldova, not Hungary/Poland).' },
-  RU: { label:'Russian (Cyrillic)', chars:'Ы ы · Ё ё · Э э · Ъ ъ', sample:'Улица · Москва · Санкт-Петербург', note:'Uses Ы/Ё/Э/Ъ — lacks Ukrainian І, Ї, Є, Ґ.' },
-  RS: { label:'Serbian (Cyr./Lat.)', chars:'Љ Њ Ћ Ђ Џ Ј · Č Ć Đ Š Ž', sample:'Београд · Улица · Novi Sad', note:'Both Cyrillic & Latin used; lacks Bulgarian ъ.' },
-  SK: { label:'Slovak', chars:'Ô ô · Ĺ ĺ · Ľ ľ · Ŕ ŕ · Ä ä', sample:'Ulica · Košice · Žilina · Prešov', note:'Circumflex ô and soft ľ/ĺ separate Slovakia from Czechia.' },
-  SI: { label:'Slovenian', chars:'Č č · Š š · Ž ž', sample:'Cesta · Ulica · Ljubljana · Maribor', note:'No ć or đ (unlike Croatia/Serbia); "Cesta" & -sko.' },
-  ES: { label:'Spanish', chars:'Ñ ñ · Á É Í Ó Ú · ¿ ¡', sample:'Calle · Plaza · Salida · España', note:'Tilde-n (ñ) + inverted ¿ ¡ punctuation.' },
-  SE: { label:'Swedish', chars:'Å å · Ä ä · Ö ö', sample:'Stockholm · -vägen · -gatan · Utfart', note:'Uses ä/ö (NO/DK use æ/ø); circle-a (å) separates SE from Finland.' },
-  CH: { label:'DE / FR / IT / RM', chars:'Ä Ö Ü · É È Ç (no ß!)', sample:'Strasse · Rue · Via · Zürich', note:'Never uses sharp ß — writes "Strasse" instead of "Straße".' },
-  TR: { label:'Turkish', chars:'Ğ ğ · Ş ş · ı (dotless) · İ · Ç Ö Ü', sample:'İstanbul · Cadde · Sokak · DUR', note:'Dotless ı vs dotted İ + soft ğ + ş = instant Turkey.' },
-  UA: { label:'Ukrainian (Cyrillic)', chars:'І і · Ї ї · Є є · Ґ ґ', sample:'Київ · Вулиця · Львів · Україна', note:'Unique І, Ї, Є, Ґ separate Ukraine from Russia instantly!' },
-  GB: { label:'English (+ Welsh/Scots)', chars:'Welsh: Ll · Dd · W/Y vowels', sample:'Road · High St · Araf / Slow', note:'Welsh road markings/signs ("Araf", "Ysgol", "LL") in Wales.' },
-  BD: { label:'Bengali', chars:'বাংলা · ক খ গ ঘ অ আ ই ঈ', sample:'ঢাকা · সড়ক · বাংলাদেশ', note:'Hanging flat top line with triangular shapes (distinct from Devanagari).' },
-  BT: { label:'Dzongkha (Tibetan)', chars:'ཀ ཁ ག ང ཅ ཆ ཇ ཉ', sample:'རྫོང་ཁ · ཐིམ་ཕུ།', note:'Bold vertical top strokes & hanging sub-consonants.' },
-  KH: { label:'Khmer (Cambodian)', chars:'ក ខ គ ឃ ង · ភ្នំពេញ', sample:'ផ្លូវ · កម្ពុជា · ក្រុងភ្នំពេញ', note:'Decorative curly crowns & rounded u/n bases (vs sharp Thai).' },
-  CN: { label:'Simplified Chinese', chars:'国 语 东 车 门 馆 广', sample:'北京 · 上海 · 路 · 停', note:'Fewer strokes per character than Traditional Chinese (TW/HK).' },
-  HK: { label:'Traditional Chinese / EN', chars:'國 語 東 車 門 廣 街', sample:'香港 · 彌敦道 · 灣仔', note:'Denser Traditional characters + British-style English street signs.' },
-  IN: { label:'Indic Regional Scripts', chars:'हिन्दी · ગુજરાતી · தமிழ் · తెలుగు · ಕನ್ನಡ · മലയാളം', sample:'भारत · नई दिल्ली · मार्ग · रोड', note:'North = Devanagari (top bar); GJ = no top bar; East = Bengali; South = rounded Tamil/Telugu/Kannada/Malayalam.' },
-  ID: { label:'Indonesian (Latin)', chars:'No accents · Jalan / Jl.', sample:'Jl. Merdeka · Kabupaten · Warung', note:'Look for "Jalan", "Warung", "Kec.", "Kab.", "Toko", "Apotek".' },
-  IL: { label:'Hebrew / Arabic / EN', chars:'א ב ג ד ה ו ז ח ט י', sample:'ירושלים · תל אביב · רחוב', note:'Square right-to-left Hebrew blocks — instant Israel.' },
-  JP: { label:'Japanese (Kana + Kanji)', chars:'あ い う え お · カ タ カ ナ · 止', sample:'止まれ · 県道 · 東京都 · 出口', note:'Simple curvy Hiragana/angular Katakana mixed with dense Kanji.' },
-  JO: { label:'Arabic / English', chars:'ا ب ت ث ج ح خ · شارع', sample:'عمّان · شارع · الأردن', note:'Connected flowing right-to-left Arabic script + English town names.' },
-  KZ: { label:'Kazakh (Cyrillic)', chars:'Ә ә · Ғ ғ · Қ қ · Ң ң · Ө ө · Ұ Ү Һ', sample:'Астана · Көшесі · Қазақстан', note:'Distinct Kazakh Cyrillic extensions (Қ, Ң, Ғ, Ұ, Ә).' },
-  KG: { label:'Kyrgyz (Cyrillic)', chars:'Ө ө · Ү ү · Ң ң', sample:'Бишкек · көчөсү · Кыргызстан', note:'Cyrillic w/ ө, ү, ң (similar to Mongolia; check Tien Shan & red-strip plate).' },
-  LA: { label:'Lao', chars:'ກ ຂ ຄ ງ ຈ · ຖະໜົນ', sample:'ວຽງຈັນ · ລາວ', note:'Squatter, curvier sibling of Thai with smooth loops.' },
-  LB: { label:'Arabic / French / EN', chars:'ا ب ت ث · Rue / شارع', sample:'بيروت · Rue · Jeita', note:'Arabic paired frequently with French (unlike Jordan/UAE).' },
-  MO: { label:'Trad. Chinese / Portuguese', chars:'澳門 · Rua / Praça / Av.', sample:'澳門 · Rua de São Paulo', note:'Portuguese blue-tile street signs paired with Traditional Chinese.' },
-  MY: { label:'Malay (Latin)', chars:'No accents · Jalan / Lebuh', sample:'BERHENTI · Kuala Lumpur · Kedai', note:'"BERHENTI", "Jalan", "Kedai", "Rumah", "Selangor/Johor".' },
-  MN: { label:'Mongolian (Cyrillic)', chars:'Ө ө · Ү ү', sample:'Улаанбаатар · гудамж · Монгол', note:'Cyrillic with barred Ө/ө and straight Ү/ү.' },
-  NP: { label:'Nepali (Devanagari)', chars:'क ख ग घ · ने पा ल', sample:'नेपाल · काठमाडौं · नमस्ते', note:'Devanagari with top horizontal bar + English trekker signs.' },
-  PH: { label:'English / Filipino', chars:'St. · Brgy. · Purok', sample:'Barangay · Manila · Sari-Sari', note:'English dominates with Filipino words ("Brgy.", "Kalsada", "Purok").' },
-  SG: { label:'EN / Chinese / Malay / Tamil', chars:'中文 · தமிழ் · Jalan', sample:'Orchard Rd · MRT · HDB', note:'4 official scripts; clean English street signs dominate.' },
-  KR: { label:'Korean (Hangul)', chars:'ㄱ ㄴ ㄷ ㄹ ㅁ ㅂ ㅅ ㅇ', sample:'서울특별시 · 정지 · 대로 · 로', note:'Geometric blocks built with circles (ㅇ) — zero ambiguity.' },
-  LK: { label:'Sinhala / Tamil / EN', chars:'අ ආ ඉ ඊ · ශ්‍රී · தமிழ்', sample:'කොළඹ · මාවත · ශ්‍රී ලංකා', note:'Super round, snail-like Sinhala curls stacked above Tamil.' },
-  TW: { label:'Traditional Chinese', chars:'台 灣 國 語 體 門 路', sample:'台北市 · 中正路 · 停', note:'Dense Traditional Chinese (no Kana like JP; check pole stripes).' },
-  TH: { label:'Thai', chars:'ก ข ค ง จ ฉ ช · ถนน', sample:'กรุงเทพมหานคร · หยุด · ซอย', note:'Tall narrow letters with sharp angles & tiny circular loops.' },
-  AE: { label:'Arabic / English', chars:'ا ب ت ث · الإمارات', sample:'دبي · أبوظبي · شارع', note:'Crisp Arabic + English blue/green overhead highway signs.' },
-  BW: { label:'English / Setswana', chars:'Latin · A1 A2 A3', sample:'Gaborone · Francistown · Dikgomo', note:'English road signage; Setswana names often start with Ga-/Ma-/Mo-.' },
-  SZ: { label:'English / siSwati', chars:'Latin · MR roads', sample:'Mbabane · Manzini · eSwatini', note:'Place names often begin with M- or e-/ka- (e.g. eSwatini).' },
-  GH: { label:'English', chars:'Latin · P.O. Box', sample:'Accra · Kumasi · Chop Bar', note:'English dominates; "Chop Bar" & local Akan/Twi shop names.' },
-  KE: { label:'English / Swahili', chars:'Latin · Barabara', sample:'Nairobi · Mombasa · M-PESA', note:'English/Swahili signs; ubiquitous green Safaricom/M-PESA boards.' },
-  LS: { label:'English / Sesotho', chars:'Latin · Ha / Motse', sample:'Maseru · Thaba · Ha-', note:'Sesotho villages frequently start with "Ha " (e.g. Ha Abia).' },
-  MG: { label:'French / Malagasy', chars:'É È Ç · oa / ia endings', sample:'Antananarivo · Rue · RN', note:'Very long Malagasy words rich in "a/o/i" and "ts/tr/dr".' },
-  NG: { label:'English', chars:'Latin · L.G.A.', sample:'Abuja · Lagos · Junction', note:'English signs with Nigerian state/LGA labels on boards.' },
-  RW: { label:'Kinyarwanda / EN / FR', chars:'Latin · KG / KN / KK', sample:'Kigali · KG 7 Ave · Umuhanda', note:'Crisp modern Kigali street codes starting with KG/KN/KK.' },
-  SN: { label:'French / Wolof', chars:'É È Ê Ç · Ñ', sample:'Dakar · Rue · Avenue · Boutique', note:'French signage ("Boutique", "Pharmacie", "RN") in West Africa.' },
-  ZA: { label:'English / Afrikaans', chars:'Latin · Straat / Laan', sample:'Johannesburg · Weg · Pad · Stop', note:'Dutch-like Afrikaans ("Straat", "Rivier", "Berg", "Dorp").' },
-  TN: { label:'Arabic / French', chars:'ا ب ت · Rue / Avenue', sample:'تونس · شارع · Pharmacie', note:'Arabic + French paired on almost every storefront & road sign.' },
-  UG: { label:'English / Luganda', chars:'Latin · Plot / Rd', sample:'Kampala · MTN Mobile Money', note:'English signage; yellow MTN ads & "Kampala" / "Plot" addresses.' },
-  CA: { label:'English / French', chars:'É È Ê Ç · ARRÊT', sample:'MAXIMUM · Street / Rue · Autoroute', note:'French & "ARRÊT" in Quebec; bilingual EN/FR in New Brunswick.' },
-  DO: { label:'Spanish', chars:'Ñ ñ · Á É Í Ó Ú', sample:'PARE · Santo Domingo · Calle', note:'Spanish signage; uses South American "PARE" instead of "ALTO".' },
-  GL: { label:'Greenlandic / Danish', chars:'Æ Ø Å · q / k clusters', sample:'Nuuk · Ilulissat · Aqqut', note:'Extremely long Inuit words with double vowels & "qq / kk".' },
-  GT: { label:'Spanish', chars:'Ñ ñ · Á É Í Ó Ú', sample:'ALTO · Ciudad de Guatemala · Zona', note:'Spanish with "ALTO" & numbered "Zona" addresses in cities.' },
-  MX: { label:'Spanish', chars:'Ñ ñ · Á É Í Ó Ú', sample:'ALTO · Calle · TOPES · Colonia', note:'Spanish with "ALTO" stop signs & "TOPES" (speed bumps).' },
-  PA: { label:'Spanish', chars:'Ñ ñ · Á É Í Ó Ú', sample:'ALTO · Avenida · Ciudad de Panamá', note:'Spanish with "ALTO" stop signs & "Corregimiento".' },
-  US: { label:'English', chars:'Latin · St / Ave / Blvd', sample:'SPEED LIMIT · Interstate · Exit', note:'American English spelling ("Center", "Xing") + imperial miles.' },
-  GU: { label:'English / Chamorro', chars:'Å å · Ñ ñ (rare)', sample:'Hagåtña · Route 1 · Guam', note:'US-style English signs; Chamorro place names with å / ñ.' },
-  MP: { label:'English / Chamorro', chars:'Latin · Rt. / St.', sample:'Saipan · Garapan · MP 96950', note:'US-style English signage with fraction mile markers.' },
-  AU: { label:'English', chars:'Latin · Rd / Hwy / St', sample:'Sydney · Melbourne · Hungry Jack’s', note:'British/Aussie English ("Give Way", "No Standing", "Km").' },
-  NZ: { label:'English / Māori', chars:'Ā ā · Ē ē · Ī ī · Ō ō · Ū ū', sample:'Auckland · Whanganui · Māori · SH1', note:'Māori macrons (ā ē ī ō ū) & frequent "Wh-", "Ng-", "Te".' },
-  AR: { label:'Spanish', chars:'Ñ ñ · Á É Í Ó Ú', sample:'PARE · Avenida · Ruta Nacional', note:'Spanish with "PARE" + Argentine "Vos" slang ("Venite", "Elegí").' },
-  BO: { label:'Spanish', chars:'Ñ ñ · Á É Í Ó Ú', sample:'PARE · La Paz · Cochabamba', note:'Spanish with "PARE" & indigenous Quechua/Aymara town names.' },
-  BR: { label:'Portuguese', chars:'Ã ã · Õ õ · Ç ç · Ê Ô', sample:'PARE · Rua · São Paulo · Atenção', note:'Only Portuguese-speaking country in South America!' },
-  CL: { label:'Spanish', chars:'Ñ ñ · Á É Í Ó Ú', sample:'PARE · Avenida · Región · Santiago', note:'Spanish with "PARE" & "Región / Comuna" markers.' },
-  CO: { label:'Spanish', chars:'Ñ ñ · Á É Í Ó Ú', sample:'PARE · Calle · Carrera · Bogotá', note:'Grid system: "Calle" (Cl) crosses "Carrera" (Cra/Kra).' },
-  EC: { label:'Spanish', chars:'Ñ ñ · Á É Í Ó Ú', sample:'PARE · Quito · Guayaquil · Parroquia', note:'Spanish with "PARE" & "Cantón / Parroquia" admin words.' },
-  PE: { label:'Spanish', chars:'Ñ ñ · Á É Í Ó Ú', sample:'PARE · Jirón (Jr.) · Lima · Perú', note:'"Jirón" (abbreviated Jr.) for streets is a classic Peru tell!' },
-  UY: { label:'Spanish', chars:'Ñ ñ · Á É Í Ó Ú', sample:'PARE · Montevideo · Bulevar · Ruta', note:'Spanish with "PARE" & "Departamento / Ruta" shields.' },
-};
-
-// =========================================================================
-// COUNTRY DATABASE (94 Official Coverage Countries / Territories)
-// =========================================================================
-const COUNTRIES = [
-  { code:'AL', flag:'🇦🇱', name:'Albania', continent:'Europe', capital:'Tirana', drive:'right', hemi:'north', domain:'.al', stop:'STOP', scripts:['latin-diacritics'], roadLines:['all-white'], bollards:['it-bw'], poles:['bw-striped','wood'], plates:['double-blue','red-strip'], chevrons:['white-red','black-yellow'], cars:['antenna-long','sky-rifts'], gens:['3'], street:'Rruga', phone:'+355 · Mob 06', currency:'Lek', tells:'Double blue plates + Gen 3 sky rifts + rooftop water barrels + Ë.', details:'Red/white unfinished brick houses; rocky Mediterranean mountains; orange taxi plates. Only Italy & Albania share double blue strip plates. Lake Ohrid has rare older yellow line. All coverage April–June 2016.' },
-  { code:'AD', flag:'🇦🇩', name:'Andorra', continent:'Europe', capital:'Andorra la Vella', drive:'right', hemi:'north', domain:'.ad', stop:'STOP', scripts:['latin-diacritics'], roadLines:['all-white'], bollards:['es-pt-yellow'], poles:['wood'], plates:['ch-small'], chevrons:['white-blue'], cars:['white-car'], gens:['2','3'], street:'Carrer / Av.', phone:'+376', currency:'EUR (€)', tells:'Tiny crest plates + Catalan signs + steep Pyrenees stone walls.', details:'Mountainous microstate between Spain & France. Stone/slate architecture, Catalan signs ("Carrer", "Sortida").' },
-  { code:'AT', flag:'🇦🇹', name:'Austria', continent:'Europe', capital:'Vienna', drive:'right', hemi:'north', domain:'.at', stop:'STOP', scripts:['latin-diacritics'], roadLines:['all-white'], bollards:['at-black-red'], poles:['wood'], plates:['eu-blue'], chevrons:['white-red','red-white'], cars:['blue-gen4','white-car'], gens:['3','4'], street:'Straße / Gasse', phone:'+43', currency:'EUR (€)', tells:'Black sloped-cap bollard + white direction signs + Alps.', details:'Unlike Germany (yellow signs), Austria mostly uses white directional signs & distinctive arched crosswalk poles. Plate prefix shows city (W=Wien).' },
-  { code:'BE', flag:'🇧🇪', name:'Belgium', continent:'Europe', capital:'Brussels', drive:'right', hemi:'north', domain:'.be', stop:'STOP', scripts:['latin','latin-diacritics'], roadLines:['all-white'], bollards:['fr-red-top'], poles:['wood'], plates:['red-text'], chevrons:['white-black','white-red'], cars:['white-car','blue-gen4'], gens:['2','3','4'], street:'Rue / Straat', phone:'+32', currency:'EUR (€)', tells:'White plates with RED text + FR/NL bilingual + brick homes.', details:'Distinctive red characters on white EU plates. Flanders (north) speaks Dutch; Wallonia (south) speaks French; Brussels is bilingual.' },
-  { code:'BG', flag:'🇧🇬', name:'Bulgaria', continent:'Europe', capital:'Sofia', drive:'right', hemi:'north', domain:'.bg', stop:'STOP', scripts:['cyrillic','latin'], roadLines:['all-white'], bollards:['tr-red-rect'], poles:['holes','wood'], plates:['eu-blue'], chevrons:['white-red','black-yellow'], cars:['antenna-long'], gens:['3','4'], street:'Ул. / Ul.', phone:'+359', currency:'Lev (лв)', tells:'EU blue plate + Cyrillic script + winter Gen 3 coverage.', details:'Only EU country using Cyrillic. Look for Latin + Cyrillic paired signs, red-tiled roofs, and Cyrillic obituary posters on walls/poles.' },
-  { code:'HR', flag:'🇭🇷', name:'Croatia', continent:'Europe', capital:'Zagreb', drive:'right', hemi:'north', domain:'.hr', stop:'STOP', scripts:['latin-diacritics'], roadLines:['all-white'], bollards:['at-black-red'], poles:['wood'], plates:['eu-blue'], chevrons:['red-white','white-red'], cars:['antenna-long','blue-gen4'], gens:['3','4'], street:'Ulica', phone:'+385', currency:'EUR (€)', tells:'Black-cap bollard + yellow settlement signs + Adriatic karst.', details:'Distinctive Croatian letter combos (lj, nj, š, č, ž, đ). Dry limestone coast (Dalmatia) vs lush inland.' },
-  { code:'CZ', flag:'🇨🇿', name:'Czechia', continent:'Europe', capital:'Prague', drive:'right', hemi:'north', domain:'.cz', stop:'STOP', scripts:['latin-diacritics'], roadLines:['all-white'], bollards:['cz-sk-orange'], poles:['holes'], plates:['eu-blue'], chevrons:['white-red','red-white'], cars:['blue-gen4','white-car'], gens:['3','4'], street:'Ulice / Nám.', phone:'+420', currency:'CZK', tells:'Double ORANGE bollard + ř / ě / ů accents + blue street signs.', details:'Shares orange bollards with Slovakia; Czechia uses "ě", "ř", "ů", and blue street signs with white text (red text in Prague).' },
-  { code:'DK', flag:'🇩🇰', name:'Denmark', continent:'Europe', capital:'Copenhagen', drive:'right', hemi:'north', domain:'.dk', stop:'STOP', scripts:['latin-diacritics'], roadLines:['all-white'], bollards:['dk-orange'], poles:['wood'], plates:['eu-blue','yellow-both'], chevrons:['white-black'], cars:['blue-gen4','antenna-long'], gens:['2','3','4'], street:'-vej / -gade', phone:'+45', currency:'DKK', tells:'Short white dashed edges + orange bollard + red-text white signs.', details:'Parrot plates (half white/yellow) or yellow commercial plates. Very flat, brick homes, minimal small wooden poles. Street names end in "-vej".' },
-  { code:'EE', flag:'🇪🇪', name:'Estonia', continent:'Europe', capital:'Tallinn', drive:'right', hemi:'north', domain:'.ee', stop:'STOP', scripts:['latin-diacritics'], roadLines:['all-white'], bollards:['baltic-slant'], poles:['wood'], plates:['eu-blue'], chevrons:['yellow-black'], cars:['white-car','antenna-long'], gens:['3','4'], street:'-tee / -tänav', phone:'+372', currency:'EUR (€)', tells:'Tilted black bollard + Finnish-like language (õ ä ö ü) + "-tee".', details:'Flatter and woodier than Latvia/Lithuania. Uses "õ" (unique tilde-o in Baltics) and wooden poles.' },
-  { code:'FI', flag:'🇫🇮', name:'Finland', continent:'Europe', capital:'Helsinki', drive:'right', hemi:'north', domain:'.fi', stop:'STOP', scripts:['latin-diacritics'], roadLines:['all-white','yellow-center'], bollards:['fi-bw-rect'], poles:['wood'], plates:['eu-blue'], chevrons:['yellow-black'], cars:['antenna-long','blue-gen4'], gens:['2','3','4'], street:'-tie / -katu', phone:'+358 · 04/050', currency:'EUR (€)', tells:'Black-cap bollard + yellow rim around red signs + "-tie" + ABC.', details:'Older coverage has yellow center line (phased out since 2020). Very thin rear antenna. Double vowels (aa, ii, uu) everywhere.' },
-  { code:'FR', flag:'🇫🇷', name:'France', continent:'Europe', capital:'Paris', drive:'right', hemi:'north', domain:'.fr', stop:'STOP', scripts:['latin-diacritics'], roadLines:['dashed-right','all-white'], bollards:['fr-red-top'], poles:['fr-blue-sticker'], plates:['eu-blue','yellow-both'], chevrons:['white-blue'], cars:['white-car','blue-gen4'], gens:['2','3','4'], street:'Rue / Avenue', phone:'+33 · 01–05', currency:'EUR (€)', tells:'Red-top bollard + long dashed right edge + blue pole sticker.', details:'5 phone area zones (01 Paris, 02 NW, 03 NE, 04 SE, 05 SW). Town suffixes: -ac (SW/SE), -heim/-ach (Alsace), -y/-ay (N). D-roads repeat per department!' },
-  { code:'DE', flag:'🇩🇪', name:'Germany', continent:'Europe', capital:'Berlin', drive:'right', hemi:'north', domain:'.de', stop:'STOP', scripts:['latin-diacritics'], roadLines:['all-white'], bollards:['de-black-top'], poles:['wood'], plates:['eu-blue'], chevrons:['red-white'], cars:['blue-gen4'], gens:['4','trekker'], street:'Straße', phone:'+49', currency:'EUR (€)', tells:'Gen 4 blue car + yellow black-bordered signs + black-top bollard.', details:'Massive 2023+ Gen 4 update covered the entire country. Some houses remain blurred. First letters on plate show city/district (F=Frankfurt, M=München, B=Berlin).' },
-  { code:'GR', flag:'🇬🇷', name:'Greece', continent:'Europe', capital:'Athens', drive:'right', hemi:'north', domain:'.gr', stop:'STOP', scripts:['greek','latin'], roadLines:['all-white'], bollards:['tr-red-rect'], poles:['wood'], plates:['eu-blue'], chevrons:['yellow-black','black-yellow'], cars:['white-car','antenna-long'], gens:['3','4'], street:'Οδός (Odos)', phone:'+30', currency:'EUR (€)', tells:'Greek alphabet (Ω Σ Δ Φ Θ) + olive hills + roadside shrines.', details:'Usually bilingual Greek + English on highway signs. Concrete/wooden poles, tiled roofs, yellow taxis in Athens.' },
-  { code:'HU', flag:'🇭🇺', name:'Hungary', continent:'Europe', capital:'Budapest', drive:'right', hemi:'north', domain:'.hu', stop:'STOP', scripts:['latin-diacritics'], roadLines:['all-white'], bollards:['hu-red-white'], poles:['holes'], plates:['eu-blue'], chevrons:['white-red'], cars:['white-car','antenna-long'], gens:['3','4'], street:'Utca / Út', phone:'+36 · 06', currency:'Forint (Ft)', tells:'"Utca" signs + ő/ű accents + red/white bollard + winter Gen 3.', details:'Hollow poles WITHOUT Romania’s yellow band. Budapest street signs show Roman numeral district (e.g. VII). Yellow taxi plates.' },
-  { code:'IS', flag:'🇮🇸', name:'Iceland', continent:'Europe', capital:'Reykjavik', drive:'right', hemi:'north', domain:'.is', stop:'STOP', scripts:['latin-diacritics'], roadLines:['all-white'], bollards:['is-yellow'], poles:['wood'], plates:['is-yellow-dot'], chevrons:['black-yellow'], cars:['pickup','white-car'], gens:['3','4'], street:'-gata / -vegur', phone:'+354', currency:'ISK', tells:'YELLOW bollards + neon mid-plate dot + Ð/Þ/Æ + volcanic.', details:'Ring Road #1 circles the island. Gen 4 uses white (July) or red (August) pickup truck. Virtually treeless outside reforestation plots.' },
-  { code:'IE', flag:'🇮🇪', name:'Ireland', continent:'Europe', capital:'Dublin', drive:'left', hemi:'north', domain:'.ie', stop:'STOP', scripts:['latin-diacritics'], roadLines:['yellow-edge','all-white'], bollards:['ie-green'], poles:['wood'], plates:['eu-blue'], chevrons:['black-yellow','white-black'], cars:['white-car','blue-gen4'], gens:['2','3','4'], street:'Street / Sráid', phone:'+353 · Mob 08', currency:'EUR (€)', tells:'LHT + dashed YELLOW edges + metric km/h + Gaelic bilingual.', details:'Unlike UK (white front/yellow rear, mph), Ireland uses EU white plates front & rear, km/h, boxy white rural houses w/ centered doors, and rare green bollards.' },
-  { code:'IT', flag:'🇮🇹', name:'Italy', continent:'Europe', capital:'Rome', drive:'right', hemi:'north', domain:'.it', stop:'STOP', scripts:['latin'], roadLines:['all-white'], bollards:['it-bw'], poles:['wood'], plates:['double-blue'], chevrons:['white-black','yellow-black'], cars:['white-car','blue-gen4'], gens:['2','3','4'], street:'Via / Corso', phone:'+39', currency:'EUR (€)', tells:'Double blue narrow front plate + blue highway signs + "Via".', details:'Distinctive shuttered windows, cypress trees, narrow medieval lanes, terracotta roofs. Shares double-blue plates with Albania.' },
-  { code:'LV', flag:'🇱🇻', name:'Latvia', continent:'Europe', capital:'Riga', drive:'right', hemi:'north', domain:'.lv', stop:'STOP', scripts:['latin-diacritics'], roadLines:['all-white'], bollards:['baltic-slant'], poles:['wood'], plates:['eu-blue'], chevrons:['yellow-black','white-red'], cars:['antenna-long'], gens:['3','4'], street:'-iela', phone:'+371', currency:'EUR (€)', tells:'"-iela" suffix + macrons (ā ē ī ū) + flat birch/pine forests.', details:'Very flat with birch & pine trees, white wooden bus stops, and occasional Russian influence in eastern Latgale.' },
-  { code:'LT', flag:'🇱🇹', name:'Lithuania', continent:'Europe', capital:'Vilnius', drive:'right', hemi:'north', domain:'.lt', stop:'STOP', scripts:['latin-diacritics'], roadLines:['all-white'], bollards:['baltic-slant'], poles:['wood'], plates:['eu-blue'], chevrons:['white-red','yellow-black'], cars:['antenna-long'], gens:['3','4'], street:'-gatvė / g.', phone:'+370', currency:'EUR (€)', tells:'"-gatvė" suffix + ogoneks (ą ę ė į ų) + rolling farms.', details:'Red/yellow striped barriers at crossings, frequent birch trees, and flat rolling farmland.' },
-  { code:'LU', flag:'🇱🇺', name:'Luxembourg', continent:'Europe', capital:'Luxembourg', drive:'right', hemi:'north', domain:'.lu', stop:'STOP', scripts:['latin-diacritics'], roadLines:['all-white'], bollards:['fr-red-top'], poles:['wood'], plates:['yellow-both'], chevrons:['white-blue','white-black'], cars:['white-car'], gens:['2','3','4'], street:'Rue / -strooss', phone:'+352', currency:'EUR (€)', tells:'YELLOW EU plates + hilly green towns + FR/DE/LU mix.', details:'Smaller hilly countryside than Netherlands (which also uses yellow plates) and distinct EU font/architecture.' },
-  { code:'MT', flag:'🇲🇹', name:'Malta', continent:'Europe', capital:'Valletta', drive:'left', hemi:'north', domain:'.mt', stop:'STOP', scripts:['latin-diacritics'], roadLines:['all-white'], bollards:['uk-large-red'], poles:['wood'], plates:['eu-blue'], chevrons:['black-yellow'], cars:['white-car'], gens:['3'], street:'Triq', phone:'+356', currency:'EUR (€)', tells:'LHT + honey limestone walls + ornate balconies + "Triq".', details:'Tiny dry Mediterranean island south of Sicily. Unique Maltese language (Arabic roots in Latin script w/ ħ ż ġ ċ) + English.' },
-  { code:'ME', flag:'🇲🇪', name:'Montenegro', continent:'Europe', capital:'Podgorica', drive:'right', hemi:'north', domain:'.me', stop:'STOP', scripts:['latin-diacritics','cyrillic'], roadLines:['all-white'], bollards:['at-black-red'], poles:['wood'], plates:['eu-blue'], chevrons:['white-red','black-yellow'], cars:['sky-rifts','antenna-long'], gens:['3'], street:'Ulica', phone:'+382', currency:'EUR (€)', tells:'Balkan peaks + Gen 3 sky rifts + Latin/Cyrillic mix.', details:'Look for haystacks in fields, rugged limestone peaks, and coastal Bay of Kotor style architecture.' },
-  { code:'NL', flag:'🇳🇱', name:'Netherlands', continent:'Europe', capital:'Amsterdam', drive:'right', hemi:'north', domain:'.nl', stop:'STOP', scripts:['latin'], roadLines:['all-white'], bollards:['fr-red-top'], poles:['wood'], plates:['yellow-both'], chevrons:['white-black'], cars:['white-car','blue-gen4'], gens:['2','3','4'], street:'-straat / -laan', phone:'+31', currency:'EUR (€)', tells:'YELLOW plates + pancake flat + red bike lanes + brick gables.', details:'Often dotted white edge lines on country roads, water canals, tall thin windows, and unmistakable dark brick townhouses.' },
-  { code:'MK', flag:'🇲🇰', name:'North Macedonia', continent:'Europe', capital:'Skopje', drive:'right', hemi:'north', domain:'.mk', stop:'STOP', scripts:['cyrillic','latin'], roadLines:['all-white'], bollards:['at-black-red'], poles:['wood'], plates:['eu-blue'], chevrons:['white-red','black-yellow'], cars:['antenna-long'], gens:['3'], street:'Ул. / Ul.', phone:'+389', currency:'Denar', tells:'Cyrillic + Latin + sunny hills + red square on plate.', details:'Plates have red/orange characters inside a square on the left side. Terracotta roofs and mountainous terrain.' },
-  { code:'NO', flag:'🇳🇴', name:'Norway', continent:'Europe', capital:'Oslo', drive:'right', hemi:'north', domain:'.no', stop:'STOP', scripts:['latin-diacritics'], roadLines:['yellow-center'], bollards:['baltic-slant'], poles:['wood'], plates:['eu-blue'], chevrons:['yellow-black'], cars:['blue-gen4'], gens:['2','3','4'], street:'-vegen / -gata', phone:'+47', currency:'NOK', tells:'YELLOW center + LONG dashed edges + GREEN van plates + fjords.', details:'Road numbers increase from south to north. Bright red/yellow wooden houses. Look for ø and æ. Bilingual Sami in far north.' },
-  { code:'PL', flag:'🇵🇱', name:'Poland', continent:'Europe', capital:'Warsaw', drive:'right', hemi:'north', domain:'.pl', stop:'STOP', scripts:['latin-diacritics'], roadLines:['all-white'], bollards:['pl-red-band'], poles:['holes'], plates:['eu-blue'], chevrons:['white-red','red-white'], cars:['white-car','blue-gen4'], gens:['3','4'], street:'Ulica / ul.', phone:'+48', currency:'Złoty (zł)', tells:'Red wrap bollard + hollow concrete poles + ł ą ę ś ć ź ż.', details:'Unique "ł" slashed L. Green direction signs = main roads, blue = highways. Flat farmland & red-roof stucco houses.' },
-  { code:'PT', flag:'🇵🇹', name:'Portugal', continent:'Europe', capital:'Lisbon', drive:'right', hemi:'north', domain:'.pt', stop:'STOP', scripts:['latin-diacritics'], roadLines:['all-white'], bollards:['es-pt-yellow'], poles:['stepped','wood'], plates:['pt-yellow-right'], chevrons:['white-blue','black-yellow'], cars:['white-car','blue-gen4'], gens:['2','3','4'], street:'Rua / Av.', phone:'+351', currency:'EUR (€)', tells:'YELLOW right plate strip + Portuguese (ã õ ç) + tiled walls.', details:'Often ladder-like concrete poles, white stucco walls with terracotta roofs, and blue/white azulejo tiles.' },
-  { code:'RO', flag:'🇷🇴', name:'Romania', continent:'Europe', capital:'Bucharest', drive:'right', hemi:'north', domain:'.ro', stop:'STOP', scripts:['latin-diacritics'], roadLines:['all-white'], bollards:['ro-km-post'], poles:['holes-yellow'], plates:['eu-blue'], chevrons:['red-white'], cars:['antenna-long'], gens:['2','3'], street:'Strada / Str.', phone:'+40 · Mob 07', currency:'Leu (RON)', tells:'Yellow-banded hollow poles + colored KM stones + Dacia + ș/ț/ă.', details:'KM stone color = road type (Red=DN National, Blue=DJ County, Yellow=DC Local). License plates begin with 2-letter county code (CT=Constanța, BV=Brașov, B=Bucharest). Tape antenna common.' },
-  { code:'RU', flag:'🇷🇺', name:'Russia', continent:'Europe', capital:'Moscow', drive:'right', hemi:'north', domain:'.ru', stop:'STOP', scripts:['cyrillic'], roadLines:['all-white'], bollards:['ru-ua-stripe'], poles:['bw-striped','wood'], plates:['plain'], chevrons:['white-red'], cars:['black-car','antenna-long'], gens:['3'], street:'Улица / ул.', phone:'+7', currency:'Ruble (₽)', tells:'BLACK car + long antenna + Cyrillic (no І/Ї) + BLUE town signs.', details:'Lime-green crosswalk borders, trees/poles painted white at base. Siberian larch turns yellow in autumn; Hokkaido butterbur on Sakhalin! Rare white car in far east.' },
-  { code:'RS', flag:'🇷🇸', name:'Serbia', continent:'Europe', capital:'Belgrade', drive:'right', hemi:'north', domain:'.rs', stop:'STOP', scripts:['cyrillic','latin-diacritics'], roadLines:['all-white'], bollards:['at-black-red'], poles:['wood'], plates:['eu-blue'], chevrons:['white-red','black-yellow'], cars:['antenna-long'], gens:['3'], street:'Ulica / Улица', phone:'+381', currency:'Dinar', tells:'Cyrillic + Latin mix + black-cap bollard + yellow road signs.', details:'Flat Vojvodina plains in north vs rolling forested hills in central/south.' },
-  { code:'SK', flag:'🇸🇰', name:'Slovakia', continent:'Europe', capital:'Bratislava', drive:'right', hemi:'north', domain:'.sk', stop:'STOP', scripts:['latin-diacritics'], roadLines:['all-white'], bollards:['cz-sk-orange'], poles:['holes'], plates:['eu-blue'], chevrons:['white-red','red-white'], cars:['blue-gen4','white-car'], gens:['3','4'], street:'Ulica', phone:'+421', currency:'EUR (€)', tells:'Double ORANGE bollard + ô / ľ / ŕ / ď + Tatras mountains.', details:'More mountainous than Czechia overall; street signs often blue/red-bordered white.' },
-  { code:'SI', flag:'🇸🇮', name:'Slovenia', continent:'Europe', capital:'Ljubljana', drive:'right', hemi:'north', domain:'.si', stop:'STOP', scripts:['latin-diacritics'], roadLines:['all-white'], bollards:['at-black-red'], poles:['wood'], plates:['eu-blue'], chevrons:['white-red','black-yellow'], cars:['antenna-long'], gens:['3','4'], street:'Cesta / Ulica', phone:'+386', currency:'EUR (€)', tells:'Yellow town signs + Alps + wooden hay racks (kozolec).', details:'Uses č, š, ž; green highway signs; very tidy Alpine/Central European look.' },
-  { code:'ES', flag:'🇪🇸', name:'Spain', continent:'Europe', capital:'Madrid', drive:'right', hemi:'north', domain:'.es', stop:'STOP', scripts:['latin-diacritics'], roadLines:['all-white'], bollards:['es-pt-yellow'], poles:['wood'], plates:['eu-blue'], chevrons:['white-blue','yellow-black'], cars:['white-car','blue-gen4'], gens:['2','3','4'], street:'Calle / Av.', phone:'+34', currency:'EUR (€)', tells:'Yellow-bar bollard + dry ochre plateaus + Spanish w/ ñ.', details:'Whitewashed villages in Andalusia, Catalan in NE, Basque in north, Galician in NW.' },
-  { code:'SE', flag:'🇸🇪', name:'Sweden', continent:'Europe', capital:'Stockholm', drive:'right', hemi:'north', domain:'.se', stop:'STOP', scripts:['latin-diacritics'], roadLines:['all-white'], bollards:['se-black-white'], poles:['wood'], plates:['eu-blue'], chevrons:['yellow-black','white-blue'], cars:['white-car','blue-gen4'], gens:['2','3','4'], street:'-vägen / -gatan', phone:'+46 · Mob 07', currency:'SEK', tells:'SHORT white dashed edges + red-edged signs + red wooden homes.', details:'Unlike Finland (yellow rim around red border), Sweden’s red border reaches the edge. Letters å ä ö. Pine/birch forests and snow poles.' },
-  { code:'CH', flag:'🇨🇭', name:'Switzerland', continent:'Europe', capital:'Bern', drive:'right', hemi:'north', domain:'.ch', stop:'STOP', scripts:['latin-diacritics'], roadLines:['all-white'], bollards:['at-black-red'], poles:['wood'], plates:['ch-small'], chevrons:['white-black'], cars:['white-car'], gens:['2','3','4'], street:'Strasse / Rue / Via', phone:'+41', currency:'CHF', tells:'LOW CAMERA + tiny Swiss crest plate + Alps + DE/FR/IT.', details:'One of the easiest camera tells in Europe—Street View sits noticeably lower. Tidy chalets, crisp signage, yellow diamond priority signs.' },
-  { code:'TR', flag:'🇹🇷', name:'Turkey', continent:'Europe', capital:'Ankara', drive:'right', hemi:'north', domain:'.tr', stop:'DUR', scripts:['latin-diacritics'], roadLines:['all-white'], bollards:['tr-red-rect'], poles:['wood'], plates:['eu-blue'], chevrons:['white-blue','yellow-black'], cars:['white-car','blue-gen4'], gens:['3','4'], street:'Cadde / Sokak', phone:'+90', currency:'Lira (₺)', tells:'"DUR" stop sign + blue town signs + ğ ş ı ç ö ü + solar roofs.', details:'Rolling dry hills, minarets, apartment blocks with solar water heaters on roofs, and blue highway signs.' },
-  { code:'UA', flag:'🇺🇦', name:'Ukraine', continent:'Europe', capital:'Kyiv', drive:'right', hemi:'north', domain:'.ua', stop:'STOP', scripts:['cyrillic'], roadLines:['all-white'], bollards:['ru-ua-stripe'], poles:['bw-striped','wood'], plates:['eu-blue','plain'], chevrons:['white-red'], cars:['red-car','antenna-long'], gens:['3'], street:'Вулиця / вул.', phone:'+380', currency:'Hryvnia (₴)', tells:'RED car + long antenna + Cyrillic І/Ї/Ґ + WHITE town signs.', details:'Except in Donetsk (black car like Russia). Trees & poles painted white at base; 3-stripe crosswalk sign; 2-letter regional plate codes.' },
-  { code:'GB', flag:'🇬🇧', name:'United Kingdom', continent:'Europe', capital:'London', drive:'left', hemi:'north', domain:'.uk', stop:'STOP', scripts:['latin'], roadLines:['all-white'], bollards:['uk-large-red'], poles:['wood'], plates:['white-front-yellow-rear'], chevrons:['white-black','black-yellow'], cars:['white-car','blue-gen4'], gens:['2','3','4'], street:'Road / Street', phone:'+44 · 020', currency:'GBP (£)', tells:'LHT + W front/Y rear plate + zig-zag crossings + mph.', details:'Belisha beacons at zebra crossings, lightning-bolt warning on wooden poles, tall hedges, Welsh bilingual signs in Wales. .co.uk for businesses.' },
-
-  // ASIA
-  { code:'BD', flag:'🇧🇩', name:'Bangladesh', continent:'Asia', capital:'Dhaka', drive:'left', hemi:'north', domain:'.bd', stop:'STOP', scripts:['bengali'], roadLines:['all-white'], bollards:['rw-stripe'], poles:['wood'], plates:['black'], chevrons:['yellow-black'], cars:['white-car','black-car','big-blur'], gens:['3','4'], street:'Road / সড়ক', phone:'+880', currency:'Taka (৳)', tells:'Bengali script + red/white bollards + green CNG tuk-tuks.', details:'Very flat wet green delta, vibrant trucks, black plates. Small India-cam overlap around Dhaka. Boat coverage in Sundarbans.' },
-  { code:'BT', flag:'🇧🇹', name:'Bhutan', continent:'Asia', capital:'Thimphu', drive:'left', hemi:'north', domain:'.bt', stop:'STOP', scripts:['tibetan','latin'], roadLines:['unmarked-concrete','all-white'], bollards:['none'], poles:['wood'], plates:['red-bg'], chevrons:['black-yellow'], cars:['white-car'], gens:['3'], street:'Lam', phone:'+975', currency:'Ngultrum', tells:'SOLID RED license plates + Tibetan script + Himalayas.', details:'Stone road markers show SL/road codes & 20 dzongkhags (districts). Steep lush mountains & traditional painted timber facades.' },
-  { code:'KH', flag:'🇰🇭', name:'Cambodia', continent:'Asia', capital:'Phnom Penh', drive:'right', hemi:'north', domain:'.kh', stop:'STOP', scripts:['khmer'], roadLines:['yellow-center'], bollards:['ro-km-post'], poles:['holes','wood'], plates:['plain'], chevrons:['yellow-black','black-yellow'], cars:['white-car'], gens:['3'], street:'St. / ផ្លូវ', phone:'+855', currency:'Riel / USD', tells:'Curvy Khmer script + yellow center + RHT + stilt houses.', details:'1-digit national highways radiate clockwise from Phnom Penh (1–8). Small white/red KM markers show route number & distance.' },
-  { code:'CN', flag:'🇨🇳', name:'China (Trekker)', continent:'Asia', capital:'Beijing', drive:'right', hemi:'north', domain:'.cn', stop:'停', scripts:['chinese'], roadLines:['yellow-center'], bollards:['none'], poles:['none'], plates:['plain'], chevrons:['black-yellow'], cars:['trekker'], gens:['3','trekker'], street:'路 (Lù)', phone:'+86', currency:'Yuan (¥)', tells:'TRIPOD trekker at sights/temples + Simplified Chinese.', details:'No official car road coverage—only temples, museums, parks (Beijing, Shanghai, Chengdu). Look for tripod/photographer directly beneath.' },
-  { code:'HK', flag:'🇭🇰', name:'Hong Kong', continent:'Asia', capital:'Hong Kong', drive:'left', hemi:'north', domain:'.hk', stop:'STOP', scripts:['chinese','latin'], roadLines:['yellow-edge','all-white'], bollards:['none'], poles:['none'], plates:['white-front-yellow-rear'], chevrons:['black-yellow'], cars:['white-car'], gens:['2','3','4'], street:'Street / 街', phone:'+852', currency:'HKD ($)', tells:'LHT + W front/Y rear + silver-roof R/G/B taxis + towers.', details:'Dense vertical skyscrapers, bamboo scaffolding, double-decker buses, silver-roofed taxis (red=urban, green=NT, blue=Lantau).' },
-  { code:'IN', flag:'🇮🇳', name:'India', continent:'Asia', capital:'New Delhi', drive:'left', hemi:'north', domain:'.in', stop:'STOP', scripts:['devanagari','tamil','bengali','latin'], roadLines:['all-white','unmarked-concrete'], bollards:['lk-km-post'], poles:['holes','wood'], plates:['plain','yellow-both'], chevrons:['black-yellow'], cars:['big-blur'], gens:['2.5','4'], street:'Marg / Road', phone:'+91', currency:'Rupee (₹)', tells:'Gen 2.5 GIANT blur + regional scripts + yellow/black curbs.', details:'Best region clues: regional scripts (Devanagari north, Tamil/Telugu/Kannada/Malayalam south, Gujarati west, Bengali east) + electricity poles (Gujarat hollow poles!). Yellow plates = commercial.' },
-  { code:'ID', flag:'🇮🇩', name:'Indonesia', continent:'Asia', capital:'Jakarta', drive:'left', hemi:'south', domain:'.id', stop:'STOP', scripts:['latin'], roadLines:['all-white','orange-center'], bollards:['bw-stripe'], poles:['wood','stepped'], plates:['black'], chevrons:['yellow-black','black-yellow'], cars:['white-car','black-car'], gens:['3','4'], street:'Jalan / Jl.', phone:'+62', currency:'Rupiah (Rp)', tells:'BLACK plates + orange center (new) + red tile roofs + "Jalan".', details:'Scraped-paint car is unique to Indonesia. Newer Gen 4 shows black/grey car front. Kabupaten/Kecamatan names on boards pinpoint Java/Sumatra/Sulawesi/Bali.' },
-  { code:'IL', flag:'🇮🇱', name:'Israel', continent:'Asia', capital:'Jerusalem', drive:'right', hemi:'north', domain:'.il', stop:'STOP', scripts:['hebrew','arabic','latin'], roadLines:['yellow-edge'], bollards:['none'], poles:['bw-striped'], plates:['yellow-both'], chevrons:['black-yellow'], cars:['black-car','antenna-long','trekker'], gens:['3','trekker'], street:'רחוב', phone:'+972', currency:'Shekel (₪)', tells:'YELLOW EU plates + Hebrew + Arabic + yellow road edges.', details:'Lush green north vs dry arid Negev desert south. Highway light poles often have black/white striped bases. Israel National Trail trekker.' },
-  { code:'JP', flag:'🇯🇵', name:'Japan', continent:'Asia', capital:'Tokyo', drive:'left', hemi:'north', domain:'.jp', stop:'止まれ', scripts:['japanese'], roadLines:['all-white','yellow-center'], bollards:['jp-white-yellow'], poles:['wood'], plates:['short-na'], chevrons:['black-yellow'], cars:['white-car'], gens:['2','3','4'], street:'県道 / 国道', phone:'+81', currency:'Yen (¥)', tells:'LOW CAM + Kana/Kanji + dense wires + triangle 止まれ.', details:'National highways = blue triangle; prefectural = hexagon. Hokkaido has downward red/white snow arrows & giant butterbur leaves. Yellow kei plates.' },
-  { code:'JO', flag:'🇯🇴', name:'Jordan', continent:'Asia', capital:'Amman', drive:'right', hemi:'north', domain:'.jo', stop:'STOP', scripts:['arabic','latin'], roadLines:['yellow-edge'], bollards:['none'], poles:['bw-striped','wood'], plates:['plain'], chevrons:['black-yellow'], cars:['black-car'], gens:['3'], street:'شارع', phone:'+962', currency:'Dinar', tells:'BLACK-rear car + Arabic + yellow edges + white stone homes.', details:'Desert mountainous terrain; taxis often yellow roofed with green/silver body. Distinct from UAE (white rear car).' },
-  { code:'KZ', flag:'🇰🇿', name:'Kazakhstan', continent:'Asia', capital:'Astana', drive:'right', hemi:'north', domain:'.kz', stop:'STOP', scripts:['cyrillic'], roadLines:['all-white'], bollards:['ru-ua-stripe'], poles:['wood'], plates:['plain'], chevrons:['white-red'], cars:['pickup','white-car'], gens:['4'], street:'Көшесі / ул.', phone:'+7', currency:'Tenge (₸)', tells:'Gen 4 white pickup + Kazakh Cyrillic (Ә Ғ Қ Ң Ө) + steppe.', details:'Newer Gen 4 official coverage. Look for turquoise/gold motifs and vast flat steppe roads.' },
-  { code:'KG', flag:'🇰🇬', name:'Kyrgyzstan', continent:'Asia', capital:'Bishkek', drive:'right', hemi:'north', domain:'.kg', stop:'STOP', scripts:['cyrillic'], roadLines:['all-white'], bollards:['none'], poles:['wood'], plates:['red-strip'], chevrons:['white-red'], cars:['roof-rack'], gens:['3'], street:'ул. / көчөсү', phone:'+996', currency:'Som', tells:'RED left strip plate + roof rack + Tien Shan peaks.', details:'Shares red-strip plates only with Albania & Isle of Man—Central Asian mountains & Cyrillic make it instant.' },
-  { code:'LA', flag:'🇱🇦', name:'Laos', continent:'Asia', capital:'Vientiane', drive:'right', hemi:'north', domain:'.la', stop:'STOP', scripts:['lao'], roadLines:['all-white'], bollards:['bw-stripe'], poles:['wood'], plates:['yellow-both'], chevrons:['black-yellow'], cars:['roof-rack'], gens:['3'], street:'ຖະໜົນ', phone:'+856 · Mob 02', currency:'Kip', tells:'Roof rack outside Vientiane + Lao script + yellow plates.', details:'Coverage limited to 5 cities: Vientiane (no rack), Vang Vieng, Luang Prabang, Savannakhet, and Pakse. B&W striped bollards.' },
-  { code:'LB', flag:'🇱🇧', name:'Lebanon (Trekker)', continent:'Asia', capital:'Beirut', drive:'right', hemi:'north', domain:'.lb', stop:'STOP', scripts:['arabic','latin'], roadLines:['unmarked-concrete'], bollards:['none'], poles:['none'], plates:['red-bg'], chevrons:['black-yellow'], cars:['trekker'], gens:['3','trekker'], street:'Rue', phone:'+961', currency:'LBP', tells:'Trekker-only historical ruins + Arabic/FR/EN + red taxi plates.', details:'Includes Jeita Grotto, Sidon Sea Castle, Tyre ruins, Shouf Reserve, Cedars of Lebanon.' },
-  { code:'MO', flag:'🇲🇴', name:'Macau', continent:'Asia', capital:'Macau', drive:'left', hemi:'north', domain:'.mo', stop:'STOP', scripts:['chinese','latin'], roadLines:['all-white','yellow-edge'], bollards:['none'], poles:['none'], plates:['black'], chevrons:['black-yellow'], cars:['white-car'], gens:['2'], street:'Rua / 街', phone:'+853', currency:'Pataca', tells:'Trad. Chinese + PORTUGUESE signs + black plates + Gen 2.', details:'Compact dense urban casino city; blue-tile Portuguese street signs paired with Chinese characters.' },
-  { code:'MY', flag:'🇲🇾', name:'Malaysia', continent:'Asia', capital:'Kuala Lumpur', drive:'left', hemi:'north', domain:'.my', stop:'BERHENTI', scripts:['latin'], roadLines:['all-white'], bollards:['my-red-rect'], poles:['wood'], plates:['black'], chevrons:['black-yellow','yellow-black'], cars:['white-car'], gens:['3','4'], street:'Jalan / Jln', phone:'+60', currency:'Ringgit (RM)', tells:'"BERHENTI" stop + black plates + black sticker sign backs.', details:'Peninsula vs Borneo (Sabah/Sarawak): palm oil plantations, Yellow Meranti trees, Malay Latin script, black/white sign poles.' },
-  { code:'MN', flag:'🇲🇳', name:'Mongolia', continent:'Asia', capital:'Ulaanbaatar', drive:'right', hemi:'north', domain:'.mn', stop:'STOP', scripts:['cyrillic'], roadLines:['unmarked-concrete','all-white'], bollards:['none'], poles:['wood'], plates:['plain'], chevrons:['white-red'], cars:['roof-rack'], gens:['3'], street:'гудамж', phone:'+976', currency:'Tugrik (₮)', tells:'Roof rack w/ CAMPING GEAR & tarp + steppe + gers/yurts.', details:'Cyrillic w/ unique letters Ө and Ү. Vast grasslands, Ulaanbaatar apartments, dirt tracks.' },
-  { code:'NP', flag:'🇳🇵', name:'Nepal (Trekker)', continent:'Asia', capital:'Kathmandu', drive:'left', hemi:'north', domain:'.np', stop:'STOP', scripts:['devanagari','latin'], roadLines:['unmarked-concrete'], bollards:['none'], poles:['none'], plates:['red-bg'], chevrons:['black-yellow'], cars:['trekker'], gens:['3','trekker'], street:'Marg', phone:'+977', currency:'Rupee', tells:'Himalayan trekker trails + prayer flags + Everest/Namche.', details:'No standard road car coverage—expect mountain hiking paths, suspension bridges, yaks, and trekking lodges.' },
-  { code:'PH', flag:'🇵🇭', name:'Philippines', continent:'Asia', capital:'Manila', drive:'right', hemi:'north', domain:'.ph', stop:'STOP', scripts:['latin'], roadLines:['unmarked-concrete','all-white','yellow-center'], bollards:['none'], poles:['wood'], plates:['plain'], chevrons:['black-yellow'], cars:['white-car'], gens:['3','4'], street:'St. / Ave.', phone:'+63', currency:'Peso (₱)', tells:'RHT in SEA! Concrete slab roads + jeepneys + hoops.', details:'Huge trap: drives on the RIGHT unlike neighbors (MY, ID, TH, SG, JP). Framed sign backs; English + Tagalog.' },
-  { code:'SG', flag:'🇸🇬', name:'Singapore', continent:'Asia', capital:'Singapore', drive:'left', hemi:'north', domain:'.sg', stop:'STOP', scripts:['latin','chinese','tamil'], roadLines:['yellow-edge'], bollards:['none'], poles:['none'], plates:['black'], chevrons:['black-yellow'], cars:['white-car'], gens:['2','3','4'], street:'Road / Jalan', phone:'+65', currency:'SGD ($)', tells:'LHT + green city-state + BLACK plates + GREEN street signs.', details:'Traffic light poles have distinct black/white stripes or patterned elbows. English dominates w/ Malay/Mandarin/Tamil.' },
-  { code:'KR', flag:'🇰🇷', name:'South Korea', continent:'Asia', capital:'Seoul', drive:'right', hemi:'north', domain:'.kr', stop:'정지', scripts:['hangul'], roadLines:['yellow-center'], bollards:['kr-yellow-dot'], poles:['kr-stripes'], plates:['plain'], chevrons:['black-yellow'], cars:['black-car','white-car'], gens:['3'], street:'로 / 길', phone:'+82', currency:'Won (₩)', tells:'Hangul (circles ㅇ) + wide raised pole band + yellow-dot bollard.', details:'Blue oval highway shields; motorways end in 0 (E-W) or 5 (N-S). Drives RIGHT (like Taiwan, unlike Japan).' },
-  { code:'LK', flag:'🇱🇰', name:'Sri Lanka', continent:'Asia', capital:'Colombo', drive:'left', hemi:'north', domain:'.lk', stop:'STOP', scripts:['sinhala','tamil'], roadLines:['all-white'], bollards:['lk-km-post'], poles:['bw-striped'], plates:['white-front-yellow-rear'], chevrons:['black-yellow'], cars:['white-car'], gens:['3','4'], street:'Mawatha / Rd', phone:'+94 · Mob 07', currency:'LKR', tells:'Sinhala/Tamil + B&W striped sign poles + W front/Y rear.', details:'Plate prefixes pinpoint province: WP (Western/Colombo), CP (Central), SP (Southern), NP (Northern/Jaffna), EP, UP, NW, SG, NC.' },
-  { code:'TW', flag:'🇹🇼', name:'Taiwan', continent:'Asia', capital:'Taipei', drive:'right', hemi:'north', domain:'.tw', stop:'停', scripts:['chinese'], roadLines:['yellow-center'], bollards:['tw-slim-circle'], poles:['tw-stripes'], plates:['short-na'], chevrons:['black-yellow'], cars:['white-car'], gens:['2','3','4'], street:'路 / 街', phone:'+886', currency:'TWD (NT$)', tells:'Black/yellow stripes TO GROUND + Trad. Chinese + orange disc.', details:'Dense western coastal cities, mountainous center/east. Scooters everywhere, curved red/white mirrors, short boxy plates.' },
-  { code:'TH', flag:'🇹🇭', name:'Thailand', continent:'Asia', capital:'Bangkok', drive:'left', hemi:'north', domain:'.th', stop:'หยุด', scripts:['thai'], roadLines:['yellow-center'], bollards:['bw-stripe'], poles:['holes','wood'], plates:['plain'], chevrons:['black-yellow','yellow-black'], cars:['white-car','blue-gen4'], gens:['3','4'], street:'ถนน (Thanon)', phone:'+66', currency:'Baht (฿)', tells:'Thai script + LHT + B&W striped bollards + holed poles.', details:'National roads: 1 (NW), 2 (NE), 3 (Central), 4 (South) marked with white Garuda bird on KM stone.' },
-  { code:'AE', flag:'🇦🇪', name:'UAE', continent:'Asia', capital:'Abu Dhabi', drive:'right', hemi:'north', domain:'.ae', stop:'STOP', scripts:['arabic','latin'], roadLines:['yellow-edge'], bollards:['none'], poles:['wood'], plates:['plain'], chevrons:['black-yellow'], cars:['white-car'], gens:['3'], street:'Street / شارع', phone:'+971', currency:'AED', tells:'White-backed car + wide desert highways + green van plates.', details:'Distinct from Jordan (black rear car). Black/yellow curbs, flat white villas, towering Dubai skyline.' },
-
-  // AFRICA
-  { code:'BW', flag:'🇧🇼', name:'Botswana', continent:'Africa', capital:'Gaborone', drive:'left', hemi:'south', domain:'.bw', stop:'STOP', scripts:['latin'], roadLines:['yellow-edge'], bollards:['none'], poles:['wood'], plates:['plain'], chevrons:['black-yellow'], cars:['white-car'], gens:['3'], street:'Road / Ave', phone:'+267', currency:'Pula', tells:'Yellow edges + flat dry scrubland + white rear car.', details:'Rare triple white center line in spots; triangular drainage markers; flat arid savanna on A1/A2/A3 highways.' },
-  { code:'SZ', flag:'🇸🇿', name:'Eswatini', continent:'Africa', capital:'Mbabane', drive:'left', hemi:'south', domain:'.sz', stop:'STOP', scripts:['latin'], roadLines:['yellow-edge'], bollards:['none'], poles:['wood'], plates:['plain'], chevrons:['black-yellow'], cars:['white-car'], gens:['3'], street:'Road / MR', phone:'+268', currency:'Lilangeni', tells:'Yellow edges + green rolling hills + clear skies + red earth.', details:'Tiny kingdom bordering South Africa & Mozambique. MR (Main Road) highway shields.' },
-  { code:'GH', flag:'🇬🇭', name:'Ghana', continent:'Africa', capital:'Accra', drive:'right', hemi:'north', domain:'.gh', stop:'STOP', scripts:['latin'], roadLines:['all-white'], bollards:['none'], poles:['wood'], plates:['short-na'], chevrons:['black-yellow'], cars:['roof-rack','tape'], gens:['3'], street:'Road / St.', phone:'+233', currency:'Cedi (₵)', tells:'Roof rack w/ BLACK TAPE (front-right bar) = instant Ghana.', details:'Short boxy white/yellow plates, reddish soil in center/east, palms in south, English signage.' },
-  { code:'KE', flag:'🇰🇪', name:'Kenya', continent:'Africa', capital:'Nairobi', drive:'left', hemi:'north', domain:'.ke', stop:'STOP', scripts:['latin'], roadLines:['yellow-center','all-white'], bollards:['none'], poles:['wood'], plates:['yellow-both','plain'], chevrons:['black-yellow'], cars:['snorkel'], gens:['3','4'], street:'Road / Ave', phone:'+254', currency:'Shilling', tells:'SNORKEL front-right of car + green Safaricom/M-PESA ads.', details:'Bulky or sleek snorkel distinguishes Kenya from Uganda. Yellow plates common; matatu vans; Rift Valley acacia savanna.' },
-  { code:'LS', flag:'🇱🇸', name:'Lesotho', continent:'Africa', capital:'Maseru', drive:'left', hemi:'south', domain:'.ls', stop:'STOP', scripts:['latin'], roadLines:['yellow-edge'], bollards:['none'], poles:['wood'], plates:['plain'], chevrons:['black-yellow'], cars:['white-car'], gens:['3'], street:'A-road / St.', phone:'+266', currency:'Loti', tells:'Rocky highlands + green-tinted grass + NO trees + yellow edges.', details:'Enclave inside South Africa. Traditional round stone huts (rondavels) with thatched conical roofs.' },
-  { code:'MG', flag:'🇲🇬', name:'Madagascar', continent:'Africa', capital:'Antananarivo', drive:'right', hemi:'south', domain:'.mg', stop:'STOP', scripts:['latin'], roadLines:['unmarked-concrete'], bollards:['none'], poles:['none'], plates:['plain'], chevrons:['none'], cars:['trekker'], gens:['3','trekker'], street:'Rue', phone:'+261', currency:'Ariary', tells:'Trekker/boat + French/Malagasy + giant baobab trees.', details:'Very limited rural/coastal/national park imagery; unique giant baobabs and red soil.' },
-  { code:'NG', flag:'🇳🇬', name:'Nigeria', continent:'Africa', capital:'Abuja', drive:'right', hemi:'north', domain:'.ng', stop:'STOP', scripts:['latin'], roadLines:['all-white'], bollards:['none'], poles:['holes','wood'], plates:['green-blur'], chevrons:['black-yellow'], cars:['follow-car','roof-rack'], gens:['3'], street:'Road / St.', phone:'+234', currency:'Naira (₦)', tells:'FOLLOW CAR + GREEN blur plate + lush tropical RHT.', details:'Broken concrete utility poles; city-specific taxi colors (Abuja green, Lagos yellow). Only Tunisia also has follow car.' },
-  { code:'RW', flag:'🇷🇼', name:'Rwanda', continent:'Africa', capital:'Kigali', drive:'right', hemi:'south', domain:'.rw', stop:'STOP', scripts:['latin'], roadLines:['all-white'], bollards:['none'], poles:['wood'], plates:['yellow-both'], chevrons:['black-yellow'], cars:['pickup','blue-gen4'], gens:['4'], street:'KG / KN St.', phone:'+250', currency:'RWF', tells:'Gen 4 pickup/blue car + steep terraced hills + yellow plates.', details:'"Land of a Thousand Hills"—spotless Kigali roads, red earth, modern KG/KN street signs.' },
-  { code:'SN', flag:'🇸🇳', name:'Senegal', continent:'Africa', capital:'Dakar', drive:'right', hemi:'north', domain:'.sn', stop:'STOP', scripts:['latin'], roadLines:['all-white'], bollards:['none'], poles:['wood'], plates:['plain'], chevrons:['black-yellow'], cars:['roof-rack','sky-rifts'], gens:['3'], street:'Rue / Avenue', phone:'+221', currency:'CFA', tells:'Bare ROOF RACK + SKY RIFTS + French + sandy Sahel.', details:'No black tape (Ghana) and no follow car (Nigeria). Concrete waystones show road number & distances.' },
-  { code:'ZA', flag:'🇿🇦', name:'South Africa', continent:'Africa', capital:'Pretoria', drive:'left', hemi:'south', domain:'.za', stop:'STOP', scripts:['latin'], roadLines:['yellow-edge'], bollards:['au-flat-red'], poles:['wood'], plates:['plain'], chevrons:['white-red','black-yellow'], cars:['blue-gen4','white-car'], gens:['2','3','4'], street:'Road / Straat', phone:'+27 · 082', currency:'Rand (R)', tells:'Yellow edges + EN/Afrikaans + Gen 4 sky blue car + R/M signs.', details:'First African country with Gen 4 sky-blue car coverage. Diverse: Garden Route, dry Karoo, flat Highveld.' },
-  { code:'TN', flag:'🇹🇳', name:'Tunisia', continent:'Africa', capital:'Tunis', drive:'right', hemi:'north', domain:'.tn', stop:'STOP', scripts:['arabic','latin'], roadLines:['all-white'], bollards:['none'], poles:['wood'], plates:['black'], chevrons:['black-yellow'], cars:['follow-car'], gens:['3'], street:'Rue / شارع', phone:'+216', currency:'Dinar', tells:'FOLLOW CAR + BLACK plates + Arabic/FR + dry white buildings.', details:'Olive groves, sandy interior, white flat-roofed buildings. Separate from Nigeria by climate, Arabic, and black plates.' },
-  { code:'UG', flag:'🇺🇬', name:'Uganda', continent:'Africa', capital:'Kampala', drive:'left', hemi:'north', domain:'.ug', stop:'STOP', scripts:['latin'], roadLines:['all-white'], bollards:['none'], poles:['wood'], plates:['plain'], chevrons:['black-yellow'], cars:['white-car'], gens:['3'], street:'Road / Ave', phone:'+256', currency:'Shilling', tells:'Visible WHITE truck hood/mirrors + red soil + yellow MTN.', details:'Mostly Kampala + national park safari coverage. Contrast yellow MTN (Uganda) with green Safaricom (Kenya).' },
-
-  // NORTH AMERICA & OCEANIA
-  { code:'CA', flag:'🇨🇦', name:'Canada', continent:'North America', capital:'Ottawa', drive:'right', hemi:'north', domain:'.ca', stop:'ARRÊT', scripts:['latin','latin-diacritics'], roadLines:['yellow-center','double-yellow'], bollards:['none'], poles:['wood'], plates:['short-na'], chevrons:['black-yellow'], cars:['white-car','blue-gen4'], gens:['2','3','4'], street:'Street / Rue', phone:'+1', currency:'CAD ($)', tells:'"MAXIMUM" speed signs + evergreens + Quebec ARRÊT.', details:'Often single yellow dashed/solid center (vs US double yellow). Check province shields; huge boreal forests.' },
-  { code:'DO', flag:'🇩🇴', name:'Dominican Republic', continent:'North America', capital:'Santo Domingo', drive:'right', hemi:'north', domain:'.do', stop:'PARE', scripts:['latin'], roadLines:['yellow-center','all-white'], bollards:['none'], poles:['wood'], plates:['short-na'], chevrons:['black-yellow'], cars:['roof-rack','black-car'], gens:['3'], street:'Calle / Av.', phone:'+1-809', currency:'DOP', tells:'Roof rack w/ BLACK RUBBER + Santo Domingo / Santiago.', details:'Only Santo Domingo & Santiago covered on classic official Street View. Caribbean palm architecture.' },
-  { code:'GL', flag:'🇬🇱', name:'Greenland', continent:'North America', capital:'Nuuk', drive:'right', hemi:'north', domain:'.gl', stop:'STOP', scripts:['latin'], roadLines:['unmarked-concrete'], bollards:['none'], poles:['none'], plates:['plain'], chevrons:['black-yellow'], cars:['pickup','trekker'], gens:['3','trekker'], street:'-q / -g', phone:'+299', currency:'DKK', tells:'Brightly painted wooden homes + ice fjords + zero trees.', details:'Sparse coastal settlements (Nuuk, Ilulissat, Qaqortoq). Snowmobile, boat, and trekker coverage.' },
-  { code:'GT', flag:'🇬🇹', name:'Guatemala', continent:'North America', capital:'Guatemala City', drive:'right', hemi:'north', domain:'.gt', stop:'ALTO', scripts:['latin'], roadLines:['yellow-center'], bollards:['none'], poles:['red-base'], plates:['short-na'], chevrons:['black-yellow'], cars:['roof-rack'], gens:['3'], street:'Calle / Av.', phone:'+502 · 2=City', currency:'Quetzal', tells:'ROOF RACK everywhere + RED-bottom poles + ALTO.', details:'Also green secondary utility poles. 8-digit phone: 2=Guatemala City, 3/4/5=Mobile, 6=Department, 7=Rural.' },
-  { code:'MX', flag:'🇲🇽', name:'Mexico', continent:'North America', capital:'Mexico City', drive:'right', hemi:'north', domain:'.mx', stop:'ALTO', scripts:['latin-diacritics'], roadLines:['yellow-center','all-white'], bollards:['none'], poles:['holes','wood'], plates:['short-na'], chevrons:['black-yellow'], cars:['white-car','blue-gen4','antenna-long'], gens:['3','4'], street:'Calle / Av.', phone:'+52', currency:'Peso (MX$)', tells:'"ALTO" stop + octagonal poles + Spanish + cactus/dry north.', details:'Shares ALTO with Guatemala (no rack in MX). Speed bumps called "TOPES". Blue/green highway shields.' },
-  { code:'PA', flag:'🇵🇦', name:'Panama', continent:'North America', capital:'Panama City', drive:'right', hemi:'north', domain:'.pa', stop:'ALTO', scripts:['latin'], roadLines:['yellow-center','all-white'], bollards:['none'], poles:['wood'], plates:['short-na'], chevrons:['black-yellow'], cars:['pickup','white-car'], gens:['4'], street:'Calle / Av.', phone:'+507', currency:'USD / Balboa', tells:'Gen 4 coverage + ALTO + tropical Spanish.', details:'Distinguish from Mexico/Colombia via lush equatorial look & crisp Gen 4 camera.' },
-  { code:'US', flag:'🇺🇸', name:'United States', continent:'North America', capital:'Washington, D.C.', drive:'right', hemi:'north', domain:'.us', stop:'STOP', scripts:['latin'], roadLines:['double-yellow','yellow-center'], bollards:['none'], poles:['wood'], plates:['short-na'], chevrons:['black-yellow'], cars:['white-car','blue-gen4'], gens:['2','3','4'], street:'St / Ave / Rd', phone:'+1', currency:'USD ($)', tells:'DOUBLE yellow center + "SPEED LIMIT" + yellow school buses.', details:'17 states require NO front license plate. Interstate shields (red/blue), green street signs, wide driveways.' },
-  { code:'GU', flag:'🇬🇺', name:'Guam', continent:'Oceania', capital:'Hagåtña', drive:'right', hemi:'north', domain:'.gu', stop:'STOP', scripts:['latin'], roadLines:['yellow-center'], bollards:['none'], poles:['bw-striped','wood'], plates:['short-na'], chevrons:['black-yellow'], cars:['antenna-long'], gens:['3'], street:'Route / St.', phone:'+1-671', currency:'USD ($)', tells:'US signs + front-right antenna + blue/white pole bases.', details:'Flat tropical island, English signage, painted concrete bus stops.' },
-  { code:'MP', flag:'🇲🇵', name:'N. Mariana Islands', continent:'Oceania', capital:'Saipan', drive:'right', hemi:'north', domain:'.mp', stop:'STOP', scripts:['latin'], roadLines:['yellow-center'], bollards:['none'], poles:['wood'], plates:['short-na'], chevrons:['black-yellow'], cars:['antenna-long'], gens:['3'], street:'Route / St.', phone:'+1-670', currency:'USD ($)', tells:'Saipan island + front-right antenna + fractional mile markers.', details:'Only northernmost Saipan covered. Yellow identifiers or white paint on wooden pole bottoms.' },
-  { code:'AU', flag:'🇦🇺', name:'Australia', continent:'Oceania', capital:'Canberra', drive:'left', hemi:'south', domain:'.au', stop:'STOP', scripts:['latin'], roadLines:['all-white'], bollards:['au-flat-red'], poles:['wood'], plates:['plain','yellow-both'], chevrons:['black-yellow'], cars:['white-car','antenna-long'], gens:['2','3','4'], street:'Rd / St / Hwy', phone:'+61', currency:'AUD ($)', tells:'LHT + flat white bollard w/ red rect + NSW yellow plates.', details:'Stobie poles (concrete+steel H-beam) = instant South Australia! Hungry Jack’s = Australia. Yellow diamond wildlife signs.' },
-  { code:'NZ', flag:'🇳🇿', name:'New Zealand', continent:'Oceania', capital:'Wellington', drive:'left', hemi:'south', domain:'.nz', stop:'STOP', scripts:['latin-diacritics'], roadLines:['yellow-center','all-white'], bollards:['nz-red-wrap'], poles:['wood'], plates:['plain'], chevrons:['black-yellow'], cars:['white-car','blue-gen4'], gens:['2','3','4'], street:'Rd / St / SH', phone:'+64 · Mob 02', currency:'NZD ($)', tells:'LHT + yellow center + red-band bollard + green SH signs.', details:'Māori bilingual names common on North Island; dramatic peaks on South Island; corrugated metal roofs.' },
-
-  // SOUTH AMERICA
-  { code:'AR', flag:'🇦🇷', name:'Argentina', continent:'South America', capital:'Buenos Aires', drive:'right', hemi:'south', domain:'.ar', stop:'PARE', scripts:['latin-diacritics'], roadLines:['all-white','yellow-center'], bollards:['none'], poles:['ladder-aframe'], plates:['black','plain'], chevrons:['black-yellow'], cars:['black-car'], gens:['3','4'], street:'Av. / Calle', phone:'+54 · 15 mob', currency:'Peso ($)', tells:'BLACK car + A-frame ladder poles + flat pampas / Andes.', details:'Old plates black w/ white dot; newer Mercosur white w/ blue top. Parana pines in NE; dry Patagonia south.' },
-  { code:'BO', flag:'🇧🇴', name:'Bolivia', continent:'South America', capital:'La Paz / Sucre', drive:'right', hemi:'south', domain:'.bo', stop:'PARE', scripts:['latin'], roadLines:['yellow-center','all-white'], bollards:['none'], poles:['wood'], plates:['plain'], chevrons:['black-yellow'], cars:['white-car'], gens:['3'], street:'Av. / Calle', phone:'+591', currency:'Boliviano', tells:'WHITE car + unpainted red brick + high dry Altiplano flats.', details:'Noticeably flatter than mountainous Peru, with unpainted terracotta brick walls & crisp bright sky.' },
-  { code:'BR', flag:'🇧🇷', name:'Brazil', continent:'South America', capital:'Brasília', drive:'right', hemi:'south', domain:'.br', stop:'PARE', scripts:['latin-diacritics'], roadLines:['yellow-center'], bollards:['none'], poles:['ladder-aframe','stepped'], plates:['plain'], chevrons:['black-yellow','yellow-black'], cars:['white-car','blue-gen4'], gens:['3','4'], street:'Rua / Avenida', phone:'+55 · DDD', currency:'Real (R$)', tells:'PORTUGUESE + BLACK sign backs + RED soil + ladder poles.', details:'2-digit DDD phone codes: 11 São Paulo, 21 Rio, 31 MG, 41 PR, 51 RS, 61 DF, 71 BA, 81 PE, 85 CE, 91 PA.' },
-  { code:'CL', flag:'🇨🇱', name:'Chile', continent:'South America', capital:'Santiago', drive:'right', hemi:'south', domain:'.cl', stop:'PARE', scripts:['latin'], roadLines:['all-white'], bollards:['none'], poles:['cl-indent'], plates:['plain'], chevrons:['black-yellow'], cars:['white-car'], gens:['3','4'], street:'Av. / Calle', phone:'+56', currency:'Peso ($)', tells:'ALL WHITE lines in S. Am. + grooved poles + white car.', details:'Atacama desert north; vineyards central; wet fjord green south. Distinct horizontal wooden signs.' },
-  { code:'CO', flag:'🇨🇴', name:'Colombia', continent:'South America', capital:'Bogotá', drive:'right', hemi:'north', domain:'.co', stop:'PARE', scripts:['latin'], roadLines:['yellow-center','all-white'], bollards:['none'], poles:['wood'], plates:['yellow-both'], chevrons:['black-yellow'], cars:['white-car','antenna-long'], gens:['3','4'], street:'Calle / Carrera', phone:'+57', currency:'Peso ($)', tells:'YELLOW plates on ALL cars + CROSS sign backs + lush Andes.', details:'Taxis/buses often show unblurred plate numbers painted on sides! Compass can rarely be glitchy in parts.' },
-  { code:'EC', flag:'🇪🇨', name:'Ecuador', continent:'South America', capital:'Quito', drive:'right', hemi:'south', domain:'.ec', stop:'PARE', scripts:['latin'], roadLines:['yellow-center'], bollards:['ec-two-rings'], poles:['stepped'], plates:['plain'], chevrons:['black-yellow'], cars:['white-car','antenna-long'], gens:['3'], street:'Av. / Calle', phone:'+593', currency:'USD ($)', tells:'STEPPED climbing poles + 2-red-ring bollards + Andes.', details:'Lush tropical Andes similar to Colombia, but mostly white plates (yellow = taxi/commercial).' },
-  { code:'PE', flag:'🇵🇪', name:'Peru', continent:'South America', capital:'Lima', drive:'right', hemi:'south', domain:'.pe', stop:'PARE', scripts:['latin'], roadLines:['yellow-center','all-white'], bollards:['none'], poles:['bw-striped'], plates:['plain'], chevrons:['black-yellow'], cars:['white-car','black-car'], gens:['3'], street:'Av. / Jirón', phone:'+51', currency:'Sol (S/)', tells:'B&W striped sign poles + dry Andes + protruding meters.', details:'Exposed electric meters on walls, dry terraced hillsides, mototaxis, white/black car with NO antenna.' },
-  { code:'UY', flag:'🇺🇾', name:'Uruguay', continent:'South America', capital:'Montevideo', drive:'right', hemi:'south', domain:'.uy', stop:'PARE', scripts:['latin'], roadLines:['yellow-center','all-white'], bollards:['none'], poles:['ladder-aframe'], plates:['plain'], chevrons:['black-yellow'], cars:['black-car'], gens:['3'], street:'Calle / Bv.', phone:'+598', currency:'Peso ($U)', tells:'BLACK car + wet green rolling grasslands + trident poles.', details:'Noticeably greener/wetter than central Argentina. Small country easy to narrow down with RN route shields.' },
-];
-
-// =========================================================================
-// STATE
-// =========================================================================
 const state = {
   tab: 'solver',
   ranked: false,
+  newOnly: false,
   sort: 'match',
   continentTab: 'All',
   countrySearch: '',
@@ -1226,64 +752,73 @@ const state = {
 
 const esc = (s) => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const dotClass = (cont) => `dot-${cont.replace(/\s+/g,'-')}`;
+const isNewCoverage = (c) => /NEW|RETURNED/.test(c.coverage || '');
+
+function coverageBadgeHTML(c) {
+  if (!c.coverage) return '';
+  const isNew = isNewCoverage(c);
+  if (isNew) {
+    return `<span class="badge-new px-2 py-0.5 rounded-full text-[11px] font-mono font-bold whitespace-nowrap">${esc(c.coverage)}</span>`;
+  }
+  return `<span class="px-2 py-0.5 rounded-full text-[11px] font-mono bg-[var(--content)] border border-[var(--card-border)] text-[var(--muted-foreground)] whitespace-nowrap">${esc(c.coverage)}</span>`;
+}
 
 // =========================================================================
 // BUILD VISUAL DOCK SWATCHES
 // =========================================================================
 function buildVisualDock() {
-  // Road lines
+  document.getElementById('brandSubCount').textContent = `Verified · ${COUNTRIES.length} regions`;
+  document.getElementById('dockPlateTitle').textContent = `License Plates (${PLATE_TYPES.length})`;
+  document.getElementById('dockBollardTitle').textContent = `Bollards (${BOLLARD_TYPES.length} styles)`;
+  document.getElementById('dockPoleTitle').textContent = `Utility Poles (${POLE_TYPES.length} styles)`;
+  document.getElementById('bollardsSub').textContent = `${BOLLARD_TYPES.length} verified roadside delineators showing real FRONT vs BACK reflectors. Click any card to apply it in the Solver.`;
+  document.getElementById('polesSub').textContent = `${POLE_TYPES.length} architectural silhouettes with insulators, crossbars, holes, and paint bands. Click any card to filter.`;
+  document.getElementById('platesSub').textContent = `${PLATE_TYPES.length} authentic license plate patterns (EU vs non-star strips, IN HSRP, OM 3-panel, QA maroon, Mercosur, W/Y pairs). Click to filter.`;
+
   document.getElementById('dockRoadLines').innerHTML = ROAD_LINE_TYPES.map(r => `
-    <button type="button" data-fg="roadLine" data-val="${r.id}" title="${r.name}" class="swatch rounded-lg p-1.5 flex flex-col items-center gap-1 cursor-pointer">
-      ${roadLineSVG(r.id, 'sm')}
-      <span class="text-xs leading-none font-medium truncate w-full text-center">${r.short}</span>
+    <button type="button" data-fg="roadLine" data-val="${r.id}" title="${esc(r.name)}: ${esc(r.note)}" class="swatch rounded-lg p-1.5 flex flex-col items-center gap-1 cursor-pointer">
+      <div class="svg-stage-sm rounded p-0.5 w-full flex justify-center">${roadLineSVG(r.id, 'sm')}</div>
+      <span class="text-xs leading-none font-medium truncate w-full text-center">${esc(r.short)}</span>
     </button>`).join('');
 
-  // Stop signs
   const stopWords = ['STOP','PARE','ALTO','DUR','BERHENTI','ARRÊT','止まれ','정지','停','หยุด'];
   document.getElementById('dockStopSigns').innerHTML = stopWords.map(w => `
     <button type="button" data-fg="stop" data-val="${w}" class="swatch px-2 py-1 rounded-md text-xs font-bold font-mono cursor-pointer flex items-center gap-1">
       <span class="w-2 h-2 rounded-sm shrink-0" style="background:#dc2626"></span>${w}
     </button>`).join('');
 
-  // Chevrons
   document.getElementById('dockChevrons').innerHTML = CHEVRON_TYPES.map(c => `
-    <button type="button" data-fg="chevron" data-val="${c.id}" title="${c.name}" class="swatch rounded-lg p-1.5 flex flex-col items-center gap-1 cursor-pointer">
-      ${chevronSVG(c.bg, c.fg, 'sm')}
-      <span class="text-xs leading-none truncate w-full text-center">${c.name}</span>
+    <button type="button" data-fg="chevron" data-val="${c.id}" title="${esc(c.name)}: ${esc(c.note)}" class="swatch rounded-lg p-1.5 flex flex-col items-center gap-1 cursor-pointer">
+      <div class="svg-stage-sm rounded p-0.5 w-full flex justify-center">${chevronSVG(c.bg, c.fg, 'sm')}</div>
+      <span class="text-xs leading-none truncate w-full text-center">${esc(c.name)}</span>
     </button>`).join('');
 
-  // Plates
   document.getElementById('dockPlates').innerHTML = PLATE_TYPES.map(p => `
-    <button type="button" data-fg="plate" data-val="${p.id}" title="${p.name}: ${p.note}" class="swatch rounded-lg p-1.5 flex flex-col items-center gap-1 cursor-pointer">
-      ${plateSVG(p.id, 'sm')}
-      <span class="text-xs leading-tight font-medium truncate w-full text-center">${p.name}</span>
+    <button type="button" data-fg="plate" data-val="${p.id}" title="${esc(p.name)}: ${esc(p.note)}" class="swatch rounded-lg p-1.5 flex flex-col items-center gap-1 cursor-pointer">
+      <div class="svg-stage-sm rounded px-1 py-0.5 w-full flex justify-center">${plateSVG(p.id, 'sm')}</div>
+      <span class="text-xs leading-tight font-medium truncate w-full text-center">${esc(p.name)}</span>
     </button>`).join('');
 
-  // Bollards
   document.getElementById('dockBollards').innerHTML = BOLLARD_TYPES.map(b => `
-    <button type="button" data-fg="bollard" data-val="${b.id}" title="${b.name} — ${b.note}" class="swatch rounded-lg py-1.5 px-1 flex flex-col items-center gap-0.5 cursor-pointer">
-      ${bollardSVG(b.id, 'sm')}
-      <span class="text-xs leading-none text-center truncate w-full">${b.countries[0]}</span>
+    <button type="button" data-fg="bollard" data-val="${b.id}" title="${esc(b.name)} — ${esc(b.note)}" class="swatch rounded-lg py-1.5 px-1 flex flex-col items-center gap-1 cursor-pointer">
+      <div class="svg-stage-sm rounded px-1.5 py-0.5 flex justify-center">${bollardSVG(b.id, 'sm')}</div>
+      <span class="text-xs leading-none text-center truncate w-full font-mono">${b.countries[0]}</span>
     </button>`).join('');
 
-  // Poles
   document.getElementById('dockPoles').innerHTML = POLE_TYPES.map(p => `
-    <button type="button" data-fg="pole" data-val="${p.id}" title="${p.name} — ${p.note}" class="swatch rounded-lg p-1.5 flex flex-col items-center gap-1 cursor-pointer">
-      ${poleSVG(p.id, 'sm')}
-      <span class="text-xs leading-tight text-center truncate w-full">${p.name.split(' ')[0]}</span>
+    <button type="button" data-fg="pole" data-val="${p.id}" title="${esc(p.name)} — ${esc(p.note)}" class="swatch rounded-lg p-1.5 flex flex-col items-center gap-1 cursor-pointer">
+      <div class="svg-stage-sm rounded px-1 py-0.5 flex justify-center w-full">${poleSVG(p.id, 'sm')}</div>
+      <span class="text-xs leading-tight text-center truncate w-full">${esc(p.name.split(' ')[0])}</span>
     </button>`).join('');
 
-  // Scripts
   document.getElementById('dockScripts').innerHTML = SCRIPT_META.map(s => `
-    <button type="button" data-fg="script" data-val="${s.id}" title="${s.name}" class="swatch px-2 py-1 rounded-lg text-xs font-semibold cursor-pointer flex items-center gap-1">
-      <span class="font-bold">${s.short}</span>
+    <button type="button" data-fg="script" data-val="${s.id}" title="${esc(s.name)} — ${esc(s.note)}" class="swatch px-2 py-1 rounded-lg text-xs font-semibold cursor-pointer flex items-center gap-1">
+      <span class="font-bold">${esc(s.short)}</span>
     </button>`).join('');
 
-  // Car metas
   document.getElementById('dockCars').innerHTML = CAR_OPTIONS.map(c => `
-    <button type="button" data-fg="car" data-val="${c.id}" class="swatch px-2 py-1 rounded-lg text-xs font-semibold cursor-pointer">${c.label}</button>`).join('');
+    <button type="button" data-fg="car" data-val="${c.id}" class="swatch px-2 py-1 rounded-lg text-xs font-semibold cursor-pointer">${esc(c.label)}</button>`).join('');
 
-  // Wire toggle click on all swatch buttons
   document.querySelectorAll('#clueDock [data-fg]').forEach(btn => {
     btn.addEventListener('click', () => {
       const k = btn.dataset.fg, v = btn.dataset.val;
@@ -1326,8 +861,8 @@ function syncDockState() {
   });
   document.getElementById('f-domain').value = f.domain;
   document.getElementById('globalSearch').value = f.query;
+  document.getElementById('newOnlyBtn').setAttribute('data-active', state.newOnly ? 'true' : 'false');
 
-  // Section dot badges
   document.getElementById('badge-core').classList.toggle('hidden', !(f.drive || f.hemisphere || f.domain.trim() || f.continent));
   document.getElementById('badge-road').classList.toggle('hidden', !(f.roadLine || f.stop || f.chevron));
   document.getElementById('badge-plate').classList.toggle('hidden', !f.plate);
@@ -1335,7 +870,6 @@ function syncDockState() {
   document.getElementById('badge-pole').classList.toggle('hidden', !f.pole);
   document.getElementById('badge-meta').classList.toggle('hidden', !(f.script || f.car || f.gen));
 
-  // Mode toggle buttons
   document.querySelectorAll('.mode-btn').forEach(btn => {
     const isSel = (btn.dataset.mode === 'ranked') === state.ranked;
     btn.style.background = isSel ? 'var(--primary)' : 'transparent';
@@ -1350,6 +884,7 @@ function evaluateCountry(c) {
   const f = state.filters;
   let active = 0, matched = 0;
   const check = (cond) => { active++; if (cond) matched++; };
+  if (state.newOnly) check(isNewCoverage(c));
   if (f.drive) check(c.drive === f.drive);
   if (f.hemisphere) check(c.hemi === f.hemisphere);
   if (f.continent) check(c.continent === f.continent);
@@ -1368,8 +903,9 @@ function evaluateCountry(c) {
   }
   if (f.query.trim()) {
     const q = f.query.trim().toLowerCase();
-    const sc = COUNTRY_SCRIPTS[c.code] || {};
-    const hay = `${c.name} ${c.capital} ${c.continent} ${c.domain} ${c.stop} ${c.street} ${c.phone} ${c.currency} ${c.tells} ${c.details} ${c.scripts.join(' ')} ${sc.label||''} ${sc.chars||''} ${sc.sample||''}`.toLowerCase();
+    const sc = c.scriptInfo || {};
+    const stripNeg = (s) => String(s || '').replace(/\b(no|not|never)\s+[^,;·+().]+/gi, '');
+    const hay = `${c.name} ${c.capital} ${c.continent} ${c.domain} ${c.stop} ${c.street} ${c.phone} ${c.currency} ${c.coverage} ${stripNeg(c.tells)} ${stripNeg(c.carNote)} ${stripNeg(c.bollardNote)} ${stripNeg(c.poleNote)} ${stripNeg(c.plateNote)} ${stripNeg(c.roadNote)} ${stripNeg(c.signNote)} ${stripNeg(c.landscape)} ${c.scripts.join(' ')} ${stripNeg(sc.label)} ${stripNeg(sc.chars)} ${sc.sample||''}`.toLowerCase();
     check(hay.includes(q));
   }
   return { country: c, active, matched };
@@ -1377,6 +913,7 @@ function evaluateCountry(c) {
 
 function getActiveChips() {
   const f = state.filters, out = [];
+  if (state.newOnly) out.push(['__newOnly', 'NEW 2024–26']);
   if (f.query.trim()) out.push(['query', `"${f.query.trim()}"`]);
   if (f.domain.trim()) out.push(['domain', `.${f.domain.trim().replace(/^\./,'')}`]);
   if (f.drive) out.push(['drive', f.drive === 'left' ? '◀ Left (LHT)' : 'Right (RHT) ▶']);
@@ -1407,7 +944,6 @@ function renderSolver() {
   else if (state.sort === 'name') list.sort((a,b) => a.country.name.localeCompare(b.country.name));
   else list.sort((a,b) => a.country.continent.localeCompare(b.country.continent) || a.country.name.localeCompare(b.country.name));
 
-  // Header meter
   const pct = (exactHits.length / COUNTRIES.length) * 100;
   document.getElementById('headerMatchCount').textContent = `${exactHits.length} / ${COUNTRIES.length}`;
   const bar = document.getElementById('matchBarFill');
@@ -1417,7 +953,6 @@ function renderSolver() {
   document.getElementById('dockClearBtn').classList.toggle('hidden', activeCount === 0);
   document.getElementById('mobileClueCount').textContent = activeCount ? `(${activeCount})` : '';
 
-  // Active chips
   const chips = getActiveChips();
   const barEl = document.getElementById('activeCluesBar');
   if (chips.length) {
@@ -1427,7 +962,8 @@ function renderSolver() {
         <span>${esc(lbl)}</span><span aria-hidden="true">✕</span>
       </button>`).join('');
     barEl.querySelectorAll('[data-clear]').forEach(b => b.addEventListener('click', () => {
-      state.filters[b.dataset.clear] = '';
+      if (b.dataset.clear === '__newOnly') state.newOnly = false;
+      else state.filters[b.dataset.clear] = '';
       syncDockState();
       renderSolver();
     }));
@@ -1436,21 +972,20 @@ function renderSolver() {
     barEl.innerHTML = '';
   }
 
-  // Title
   const t = document.getElementById('resultsTitle');
   const s = document.getElementById('resultsSubtitle');
   if (activeCount === 0) {
-    t.textContent = `${COUNTRIES.length} Official Coverage Countries`;
-    s.textContent = 'Tap any visual clue on the left to start eliminating countries.';
+    t.textContent = `${COUNTRIES.length} Official Coverage Countries & Territories`;
+    s.textContent = 'Verified real-world data w/ realistic front/back SVGs & 2024–2026 additions.';
   } else if (state.ranked) {
     t.textContent = `${exactHits.length} exact · ${list.length} close candidates`;
     s.textContent = 'Sorted by number of clues matched.';
   } else if (exactHits.length === 1) {
     t.textContent = `Locked in: ${exactHits[0].country.flag} ${exactHits[0].country.name}`;
-    s.textContent = `Matches all ${activeCount} clue${activeCount===1?'':'s'} — region-guessing tips shown below.`;
+    s.textContent = `Matches all ${activeCount} clue${activeCount===1?'':'s'} — technical breakdown below.`;
   } else {
-    t.textContent = `${exactHits.length} countries match ${activeCount} clue${activeCount===1?'':'s'}`;
-    s.textContent = exactHits.length <= 6 ? 'Down to the final few! Check bollard, plate, or phone code.' : 'Add another visual clue to narrow further.';
+    t.textContent = `${exactHits.length} regions match ${activeCount} clue${activeCount===1?'':'s'}`;
+    s.textContent = exactHits.length <= 6 ? 'Down to the final few! Check bollard front/back, pole, plate, or phone code.' : 'Add another visual clue to narrow further.';
   }
 
   // Hero single match
@@ -1461,37 +996,46 @@ function renderSolver() {
     const rl = c.roadLines[0];
     const pl = c.plates[0];
     const po = c.poles.find(x => x !== 'none');
+    const ch = CHEVRON_TYPES.find(x => x.id === (c.chevrons || [])[0]);
     hero.classList.remove('hidden');
     hero.innerHTML = `
       <div class="fade-up bg-[var(--card)] border-2 border-[var(--success)] rounded-2xl p-4 sm:p-5 space-y-3.5">
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div class="flex items-center gap-3">
             <span class="text-5xl leading-none">${c.flag}</span>
-            <div>
-              <div class="text-xs font-extrabold uppercase tracking-wider text-[var(--success)]">Exact Match</div>
-              <h2 class="text-xl sm:text-2xl font-extrabold leading-tight">${c.name}</h2>
-              <p class="text-xs text-[var(--muted-foreground)]">${c.continent} · Capital: ${c.capital} · <span class="font-mono font-bold text-[var(--foreground)]">${c.domain}</span></p>
+            <div class="space-y-0.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-[var(--success)]">Exact Match</span>
+                ${coverageBadgeHTML(c)}
+              </div>
+              <h2 class="text-xl sm:text-2xl font-extrabold leading-tight">${esc(c.name)}</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">${esc(c.continent)} · Capital: ${esc(c.capital)} · <span class="font-mono font-bold text-[var(--foreground)]">${esc(c.domain)}</span> · ${esc(c.phone)} · ${c.drive==='left'?'LHT':'RHT'}</p>
             </div>
           </div>
-          <button type="button" data-open="${c.code}" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[var(--content)] border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer">Full Guide →</button>
+          <button type="button" data-open="${c.code}" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer hover:opacity-90">Full 10-Point Guide →</button>
         </div>
-        <div class="flex flex-wrap items-center gap-3 bg-[var(--content)] rounded-xl p-3 border border-[var(--card-border)]">
-          ${rl ? `<div class="flex flex-col items-center gap-1">${roadLineSVG(rl, 'sm')}<span class="text-xs text-[var(--muted-foreground)]">Lines</span></div>` : ''}
-          ${pl ? `<div class="flex flex-col items-center gap-1">${plateSVG(pl, 'sm')}<span class="text-xs text-[var(--muted-foreground)]">Plate</span></div>` : ''}
-          ${bol ? `<div class="flex flex-col items-center gap-1">${bollardSVG(bol, 'sm')}<span class="text-xs text-[var(--muted-foreground)]">Bollard</span></div>` : ''}
-          ${po ? `<div class="flex flex-col items-center gap-1">${poleSVG(po, 'sm')}<span class="text-xs text-[var(--muted-foreground)]">Pole</span></div>` : ''}
-          <div class="flex-1 min-w-[180px] text-xs space-y-1">
-            <div class="font-bold">Region Guessing &amp; Pinpointing</div>
-            <p class="text-[var(--muted-foreground)] leading-relaxed">${esc(c.details)}</p>
+        <div class="flex flex-wrap items-stretch gap-2.5">
+          ${bol ? `<div class="svg-stage rounded-xl p-2 flex flex-col items-center justify-between gap-1 shrink-0">${bollardSVG(bol, 'md')}<span class="text-[11px] font-bold">Bollard</span></div>` : ''}
+          ${po ? `<div class="svg-stage rounded-xl p-2 flex flex-col items-center justify-between gap-1 shrink-0">${poleSVG(po, 'md')}<span class="text-[11px] font-bold">Pole</span></div>` : ''}
+          <div class="flex flex-col gap-2 shrink-0">
+            ${pl ? `<div class="svg-stage rounded-xl px-2.5 py-2 flex flex-col items-center gap-1">${plateSVG(pl, 'sm')}<span class="text-[11px] font-bold">Plate</span></div>` : ''}
+            ${rl ? `<div class="svg-stage rounded-xl px-2.5 py-2 flex flex-col items-center gap-1">${roadLineSVG(rl, 'sm')}<span class="text-[11px] font-bold">Road</span></div>` : ''}
+            ${ch ? `<div class="svg-stage rounded-xl px-2.5 py-1.5 flex flex-col items-center gap-0.5">${chevronSVG(ch.bg, ch.fg, 'sm')}<span class="text-[11px] font-bold">Chevron</span></div>` : ''}
+          </div>
+          <div class="flex-1 min-w-[210px] bg-[var(--content)] rounded-xl p-3 border border-[var(--card-border)] text-xs space-y-1.5">
+            <div><span class="font-extrabold">Instant Tells:</span> <span class="text-[var(--foreground)]">${esc(c.tells)}</span></div>
+            <div><span class="font-bold text-[var(--muted-foreground)]">Plate:</span> ${esc(c.plateNote)}</div>
+            <div><span class="font-bold text-[var(--muted-foreground)]">Pole:</span> ${esc(c.poleNote)}</div>
+            <div><span class="font-bold text-[var(--muted-foreground)]">Landscape:</span> ${esc(c.landscape)}</div>
           </div>
         </div>
-        ${COUNTRY_SCRIPTS[c.code] ? `
+        ${c.scriptInfo ? `
           <div class="bg-[var(--content)] rounded-xl px-3.5 py-2.5 border border-[var(--card-border)] flex flex-wrap items-center justify-between gap-2">
             <div class="space-y-0.5 min-w-0">
-              <div class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">${esc(COUNTRY_SCRIPTS[c.code].label)}</div>
-              <div class="text-base font-bold tracking-wide">${esc(COUNTRY_SCRIPTS[c.code].chars)}</div>
+              <div class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">${esc(c.scriptInfo.label)}</div>
+              <div class="text-base font-bold tracking-wide">${esc(c.scriptInfo.chars)}</div>
             </div>
-            <div class="text-xs text-[var(--muted-foreground)]">${esc(COUNTRY_SCRIPTS[c.code].sample)}</div>
+            <div class="text-xs text-[var(--muted-foreground)]">${esc(c.scriptInfo.sample)}</div>
           </div>` : ''}
       </div>`;
     hero.querySelector('[data-open]').addEventListener('click', () => openDrawer(c.code));
@@ -1500,27 +1044,33 @@ function renderSolver() {
     hero.innerHTML = '';
   }
 
-  // Cards Grid
   const grid = document.getElementById('resultsGrid');
   const noRes = document.getElementById('noResultsBox');
   if (list.length === 0) {
     grid.innerHTML = '';
     noRes.classList.remove('hidden');
-    // Recovery hints: show which single filter removal recovers matches
     const rec = [];
     for (const [k, lbl] of chips) {
-      const saved = state.filters[k];
-      state.filters[k] = '';
-      const cnt = COUNTRIES.map(evaluateCountry).filter(e => e.matched === e.active).length;
-      state.filters[k] = saved;
-      if (cnt > 0) rec.push({ k, lbl, cnt });
+      if (k === '__newOnly') {
+        state.newOnly = false;
+        const cnt = COUNTRIES.map(evaluateCountry).filter(e => e.matched === e.active).length;
+        state.newOnly = true;
+        if (cnt > 0) rec.push({ k, lbl, cnt });
+      } else {
+        const saved = state.filters[k];
+        state.filters[k] = '';
+        const cnt = COUNTRIES.map(evaluateCountry).filter(e => e.matched === e.active).length;
+        state.filters[k] = saved;
+        if (cnt > 0) rec.push({ k, lbl, cnt });
+      }
     }
     document.getElementById('recoveryHints').innerHTML = rec.slice(0, 4).map(r => `
       <button type="button" data-drop="${r.k}" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-[var(--content)] border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer">
         Drop <strong>${esc(r.lbl)}</strong> → ${r.cnt} match${r.cnt===1?'':'es'}
       </button>`).join('');
     document.querySelectorAll('#recoveryHints [data-drop]').forEach(b => b.addEventListener('click', () => {
-      state.filters[b.dataset.drop] = '';
+      if (b.dataset.drop === '__newOnly') state.newOnly = false;
+      else state.filters[b.dataset.drop] = '';
       syncDockState();
       renderSolver();
     }));
@@ -1536,44 +1086,44 @@ function countryCardHTML(ev, showScore = false) {
   const bol = c.bollards.find(x => x !== 'none');
   const pl = c.plates[0];
   const rl = c.roadLines[0];
+  const isNew = isNewCoverage(c);
 
   const badge = showScore && ev.active > 0
     ? `<span class="px-2 py-0.5 rounded-full text-xs font-mono font-bold border ${
         ev.matched === ev.active ? 'border-[var(--success)] text-[var(--success)]' : 'border-[var(--warning)] text-[var(--warning)]'
       }">${ev.matched}/${ev.active}</span>`
-    : `<span class="text-xs font-mono font-semibold text-[var(--link)]">${c.domain}</span>`;
+    : isNew
+      ? `<span class="badge-new px-1.5 py-0.5 rounded text-[10px] font-mono font-bold shrink-0">NEW</span>`
+      : `<span class="text-xs font-mono font-semibold text-[var(--link)]">${c.domain}</span>`;
 
   return `
     <article data-open="${c.code}" class="atlas-card rounded-2xl p-3.5 cursor-pointer flex flex-col gap-2.5 min-w-0">
-      <!-- Top Header -->
       <div class="flex items-start justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
           <span class="text-3xl leading-none shrink-0" aria-hidden="true">${c.flag}</span>
           <div class="min-w-0">
-            <h3 class="text-sm font-extrabold leading-tight truncate">${c.name}</h3>
+            <h3 class="text-sm font-extrabold leading-tight truncate">${esc(c.name)}</h3>
             <div class="flex items-center gap-1.5 text-xs text-[var(--muted-foreground)] mt-0.5">
               <span class="w-2 h-2 rounded-full ${dotClass(c.continent)} shrink-0"></span>
-              <span class="truncate">${c.capital} · <span class="font-mono">${c.domain}</span></span>
+              <span class="truncate">${esc(c.capital)} · <span class="font-mono">${esc(c.domain)}</span></span>
             </div>
           </div>
         </div>
         ${badge}
       </div>
 
-      <!-- Mini Visual Hardware Strip -->
-      <div class="flex items-center justify-between gap-2 bg-[var(--content)] rounded-xl px-2.5 py-2 border border-[var(--card-border)]">
+      <div class="flex items-center justify-between gap-2 svg-stage-sm rounded-xl px-2.5 py-2">
         <div class="flex items-center gap-2 min-w-0">
           ${rl ? roadLineSVG(rl, 'xs') : ''}
           ${pl ? plateSVG(pl, 'xs') : ''}
           ${bol ? bollardSVG(bol, 'xs') : ''}
         </div>
         <div class="flex flex-col items-end text-xs leading-tight shrink-0">
-          <span class="font-bold font-mono ${c.drive==='left' ? 'text-[var(--error)]' : 'text-[var(--link)]'}">${c.drive==='left' ? 'LHT' : 'RHT'}</span>
-          <span class="font-mono text-[var(--muted-foreground)]">${esc(c.stop)}</span>
+          <span class="font-extrabold font-mono" style="color:${c.drive==='left' ? '#b91c1c' : '#1d4ed8'}">${c.drive==='left' ? 'LHT' : 'RHT'}</span>
+          <span class="font-mono font-bold opacity-80">${esc(c.stop)}</span>
         </div>
       </div>
 
-      <!-- Crisp 1-line tell -->
       <p class="text-xs leading-relaxed text-[var(--muted-foreground)] line-clamp-2">${esc(c.tells)}</p>
     </article>`;
 }
@@ -1583,52 +1133,50 @@ function countryCardHTML(ev, showScore = false) {
 // =========================================================================
 function renderReferenceTabs() {
   document.getElementById('confusionStrip').innerHTML = CONFUSION_PACKS.map(pk => `
-    <button type="button" data-pack="${pk.id}" class="whitespace-nowrap px-2.5 py-1 rounded-full text-xs font-semibold bg-[var(--content)] border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer shrink-0">${pk.label}</button>
+    <button type="button" data-pack="${pk.id}" class="whitespace-nowrap px-2.5 py-1 rounded-full text-xs font-semibold bg-[var(--content)] border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer shrink-0">${esc(pk.label)}</button>
   `).join('');
   document.querySelectorAll('#confusionStrip [data-pack]').forEach(b => b.addEventListener('click', () => openCompareModal(b.dataset.pack)));
 
   renderBollardsGallery();
 
-  // Poles
   document.getElementById('polesGrid').innerHTML = POLE_TYPES.map(p => {
-    const sample = COUNTRIES.filter(c => c.poles.includes(p.id)).map(c => c.flag).slice(0, 10).join(' ');
+    const sample = COUNTRIES.filter(c => c.poles.includes(p.id)).map(c => c.flag).slice(0, 12).join(' ');
     return `
       <div class="atlas-card rounded-2xl p-4 flex items-center gap-3.5">
-        <div class="w-16 h-24 rounded-xl bg-[var(--content)] border border-[var(--card-border)] flex items-center justify-center shrink-0">${poleSVG(p.id)}</div>
+        <div class="w-24 h-32 rounded-xl svg-stage flex items-center justify-center shrink-0">${poleSVG(p.id, 'md')}</div>
         <div class="min-w-0 flex-1 space-y-1.5">
-          <h3 class="text-sm font-extrabold leading-tight">${p.name}</h3>
-          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${p.note}</p>
+          <h3 class="text-sm font-extrabold leading-tight">${esc(p.name)}</h3>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${esc(p.note)}</p>
           <div class="flex items-center justify-between gap-2 pt-1">
-            <span class="text-sm truncate">${sample}</span>
+            <span class="text-sm truncate">${sample || '—'}</span>
             <button type="button" data-apply="pole:${p.id}" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer shrink-0">Filter →</button>
           </div>
         </div>
       </div>`;
   }).join('');
 
-  // Roads
   document.getElementById('roadLinesGrid').innerHTML = ROAD_LINE_TYPES.map(r => `
     <button type="button" data-apply="roadLine:${r.id}" class="atlas-card rounded-xl p-3 text-left flex items-center gap-3 cursor-pointer">
-      <div class="shrink-0">${roadLineSVG(r.id, 'sm')}</div>
+      <div class="svg-stage-sm rounded-lg p-1 shrink-0">${roadLineSVG(r.id, 'sm')}</div>
       <div class="min-w-0">
-        <div class="text-xs font-extrabold">${r.name}</div>
-        <div class="text-xs text-[var(--muted-foreground)] leading-snug mt-0.5">${r.note}</div>
+        <div class="text-xs font-extrabold">${esc(r.name)}</div>
+        <div class="text-xs text-[var(--muted-foreground)] leading-snug mt-0.5">${esc(r.note)}</div>
       </div>
     </button>`).join('');
 
   document.getElementById('chevronsGrid').innerHTML = CHEVRON_TYPES.map(ch => `
     <button type="button" data-apply="chevron:${ch.id}" class="atlas-card rounded-xl p-3 text-left flex items-center gap-3 cursor-pointer">
-      <div class="shrink-0">${chevronSVG(ch.bg, ch.fg, 'sm')}</div>
+      <div class="svg-stage-sm rounded-lg p-1 shrink-0">${chevronSVG(ch.bg, ch.fg, 'sm')}</div>
       <div class="min-w-0">
-        <div class="text-xs font-extrabold">${ch.name}</div>
-        <div class="text-xs text-[var(--muted-foreground)] leading-snug mt-0.5">${ch.note}</div>
+        <div class="text-xs font-extrabold">${esc(ch.name)}</div>
+        <div class="text-xs text-[var(--muted-foreground)] leading-snug mt-0.5">${esc(ch.note)}</div>
       </div>
     </button>`).join('');
 
   const stops = [
-    ['STOP','EU, US, AU, NZ, IN, AF'], ['PARE','South America, DO'], ['ALTO','MX, GT, PA'],
+    ['STOP','EU, US, AU, NZ, IN, AF'], ['PARE','South America, DO, PR'], ['ALTO','MX, GT, PA, CR'],
     ['BERHENTI','Malaysia'], ['DUR','Turkey'], ['ARRÊT','Quebec (CA)'],
-    ['止まれ','Japan'], ['정지','South Korea'], ['หยุด','Thailand'],
+    ['止まれ','Japan'], ['정지','South Korea'], ['停','Taiwan'], ['หยุด','Thailand'],
   ];
   document.getElementById('stopSignsGrid').innerHTML = stops.map(([w, where]) => `
     <button type="button" data-apply="stop:${w}" class="atlas-card rounded-xl p-2.5 flex flex-col items-center gap-1.5 cursor-pointer">
@@ -1641,52 +1189,47 @@ function renderReferenceTabs() {
       <tbody>
         ${STREET_WORDS.map((sw, i) => `
           <tr class="${i % 2 === 0 ? 'bg-[var(--content)]' : ''} border-b border-[var(--card-border)]">
-            <td class="py-1.5 px-2.5 font-mono font-bold whitespace-nowrap">${sw.word}</td>
-            <td class="py-1.5 px-2.5 text-[var(--muted-foreground)]">${sw.country}</td>
+            <td class="py-1.5 px-2.5 font-mono font-bold whitespace-nowrap">${esc(sw.word)}</td>
+            <td class="py-1.5 px-2.5 text-[var(--muted-foreground)]">${esc(sw.country)}</td>
           </tr>`).join('')}
       </tbody>
     </table>`;
 
-  // Plates
   document.getElementById('platesGrid').innerHTML = PLATE_TYPES.map(p => {
-    const flags = COUNTRIES.filter(c => c.plates.includes(p.id)).map(c => c.flag).slice(0, 9).join(' ');
+    const flags = COUNTRIES.filter(c => c.plates.includes(p.id)).map(c => c.flag).slice(0, 12).join(' ');
     return `
       <button type="button" data-apply="plate:${p.id}" class="atlas-card rounded-2xl p-3.5 text-left flex flex-col gap-2.5 cursor-pointer">
-        <div class="w-full py-3 rounded-xl bg-[var(--content)] border border-[var(--card-border)] flex items-center justify-center">${plateSVG(p.id)}</div>
+        <div class="w-full py-3.5 px-2 rounded-xl svg-stage flex items-center justify-center">${plateSVG(p.id, 'md')}</div>
         <div class="space-y-0.5">
-          <div class="text-xs font-extrabold">${p.name}</div>
-          <div class="text-xs text-[var(--muted-foreground)] leading-snug">${p.note}</div>
+          <div class="text-xs font-extrabold">${esc(p.name)}</div>
+          <div class="text-xs text-[var(--muted-foreground)] leading-snug">${esc(p.note)}</div>
         </div>
-        <div class="text-sm leading-none mt-auto">${flags}</div>
+        <div class="text-sm leading-none mt-auto">${flags || '—'}</div>
       </button>`;
   }).join('');
 
-  // Camera Gens
   document.getElementById('cameraGensGrid').innerHTML = CAMERA_GENS.map(g => `
     <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-xl p-3 space-y-1">
-      <div class="flex items-center justify-between"><span class="text-sm font-extrabold">${g.gen}</span><span class="text-xs font-bold" style="color:${g.color}">${g.badge}</span></div>
-      <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${g.desc}</p>
+      <div class="flex items-center justify-between"><span class="text-sm font-extrabold">${esc(g.gen)}</span><span class="text-xs font-bold" style="color:${g.color}">${esc(g.badge)}</span></div>
+      <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${esc(g.desc)}</p>
     </div>`).join('');
 
-  // Car metas
   document.getElementById('carMetaGrid').innerHTML = CAR_METAS.map(cm => `
     <button type="button" data-apply="car:${cm.filter}" class="atlas-card rounded-2xl p-4 text-left flex flex-col gap-1.5 cursor-pointer">
       <div class="flex items-center justify-between gap-2">
-        <h3 class="text-sm font-extrabold">${cm.name}</h3>
-        <span class="text-xs font-bold text-[var(--link)] whitespace-nowrap">${cm.where}</span>
+        <h3 class="text-sm font-extrabold">${esc(cm.name)}</h3>
+        <span class="text-xs font-bold text-[var(--link)] whitespace-nowrap">${esc(cm.where)}</span>
       </div>
-      <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${cm.clue}</p>
+      <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${esc(cm.clue)}</p>
     </button>`).join('');
 
-  // Scripts
   document.getElementById('scriptsGrid').innerHTML = SCRIPT_META.map(sc => `
     <button type="button" data-apply="script:${sc.id}" class="atlas-card rounded-xl p-3 text-left flex flex-col gap-1.5 cursor-pointer">
-      <div class="text-lg font-medium truncate">${sc.sample}</div>
-      <div class="text-xs font-extrabold">${sc.name}</div>
-      <div class="text-xs text-[var(--muted-foreground)] leading-snug">${sc.note}</div>
+      <div class="text-lg font-medium truncate">${esc(sc.sample)}</div>
+      <div class="text-xs font-extrabold">${esc(sc.name)}</div>
+      <div class="text-xs text-[var(--muted-foreground)] leading-snug">${esc(sc.note)}</div>
     </button>`).join('');
 
-  // Continent tabs with counts
   const conts = ['All', 'Europe', 'Asia', 'Africa', 'North America', 'South America', 'Oceania'];
   const bar = document.getElementById('continentFilterBar');
   bar.innerHTML = conts.map(ct => {
@@ -1718,16 +1261,16 @@ function renderBollardsGallery() {
   grid.innerHTML = list.map(b => {
     const cbadges = b.countries.map(cd => {
       const f = COUNTRIES.find(c => c.code === cd);
-      return f ? `<span class="whitespace-nowrap">${f.flag} ${f.name}</span>` : cd;
+      return f ? `<span class="whitespace-nowrap">${f.flag} ${esc(f.name)}</span>` : cd;
     }).join(' · ');
     return `
       <button type="button" data-apply="bollard:${b.id}" class="atlas-card rounded-2xl p-3.5 text-left flex flex-col gap-2.5 cursor-pointer">
-        <div class="w-full py-3 rounded-xl bg-[var(--content)] border border-[var(--card-border)] flex items-center justify-center">${bollardSVG(b.id)}</div>
+        <div class="w-full py-2.5 px-2 rounded-xl svg-stage flex items-center justify-center">${bollardSVG(b.id, 'md')}</div>
         <div class="space-y-0.5">
-          <div class="text-xs font-extrabold">${b.name}</div>
-          <div class="text-xs text-[var(--muted-foreground)] leading-snug">${b.note}</div>
+          <div class="text-xs font-extrabold">${esc(b.name)}</div>
+          <div class="text-xs text-[var(--muted-foreground)] leading-snug">${esc(b.note)}</div>
         </div>
-        <div class="text-xs font-medium mt-auto pt-1 border-t border-[var(--card-border)]">${cbadges}</div>
+        <div class="text-xs font-medium mt-auto pt-1.5 border-t border-[var(--card-border)]">${cbadges}</div>
       </button>`;
   }).join('');
   bindApplyButtons(grid);
@@ -1749,7 +1292,7 @@ function bindApplyButtons(root = document) {
 
 function renderTldTable() {
   const q = state.tldSearch.trim().toLowerCase();
-  const rows = COUNTRIES.filter(c => !q || `${c.name} ${c.domain} ${c.phone} ${c.currency}`.toLowerCase().includes(q))
+  const rows = COUNTRIES.filter(c => !q || `${c.name} ${c.domain} ${c.phone} ${c.currency} ${c.coverage}`.toLowerCase().includes(q))
     .sort((a,b) => a.domain.localeCompare(b.domain));
   document.getElementById('tldTableWrap').innerHTML = `
     <table class="w-full text-xs border-collapse">
@@ -1760,16 +1303,18 @@ function renderTldTable() {
           <th class="py-2 px-2.5">Drive</th>
           <th class="py-2 px-2.5">Phone</th>
           <th class="py-2 px-2.5">Currency</th>
+          <th class="py-2 px-2.5">Coverage</th>
         </tr>
       </thead>
       <tbody>
         ${rows.map((c, i) => `
           <tr data-open="${c.code}" class="${i%2===0?'bg-[var(--content)]':''} border-b border-[var(--card-border)] hover:opacity-85 cursor-pointer">
-            <td class="py-1.5 px-2.5 font-mono font-bold text-[var(--link)]">${c.domain}</td>
-            <td class="py-1.5 px-2.5 font-semibold whitespace-nowrap">${c.flag} ${c.name}</td>
+            <td class="py-1.5 px-2.5 font-mono font-bold text-[var(--link)]">${esc(c.domain)}</td>
+            <td class="py-1.5 px-2.5 font-semibold whitespace-nowrap">${c.flag} ${esc(c.name)}</td>
             <td class="py-1.5 px-2.5 font-mono font-bold ${c.drive==='left'?'text-[var(--error)]':''}">${c.drive==='left'?'LHT':'RHT'}</td>
             <td class="py-1.5 px-2.5 font-mono text-[var(--muted-foreground)]">${esc(c.phone)}</td>
             <td class="py-1.5 px-2.5 text-[var(--muted-foreground)]">${esc(c.currency)}</td>
+            <td class="py-1.5 px-2.5 whitespace-nowrap">${isNewCoverage(c) ? `<span class="badge-new px-1.5 py-0.5 rounded text-[10px] font-mono font-bold">${esc(c.coverage)}</span>` : `<span class="text-[var(--muted-foreground)]">${esc(c.coverage)}</span>`}</td>
           </tr>`).join('')}
       </tbody>
     </table>`;
@@ -1780,7 +1325,7 @@ function renderCountriesEnc() {
   const q = state.countrySearch.trim().toLowerCase();
   const list = COUNTRIES.filter(c => {
     if (state.continentTab !== 'All' && c.continent !== state.continentTab) return false;
-    return !q || `${c.name} ${c.capital} ${c.domain} ${c.tells} ${c.details}`.toLowerCase().includes(q);
+    return !q || `${c.name} ${c.capital} ${c.domain} ${c.tells} ${c.landscape} ${c.plateNote} ${c.bollardNote} ${c.poleNote} ${c.signNote} ${c.coverage}`.toLowerCase().includes(q);
   }).sort((a,b) => a.name.localeCompare(b.name));
   const grid = document.getElementById('countriesEncGrid');
   grid.innerHTML = list.map(c => countryCardHTML(c, false)).join('');
@@ -1788,76 +1333,130 @@ function renderCountriesEnc() {
 }
 
 // =========================================================================
-// DRAWER & COMPARE MODAL
+// 10-CATEGORY COUNTRY DETAIL DRAWER & COMPARE MODAL
 // =========================================================================
 function openDrawer(code) {
   const c = COUNTRIES.find(x => x.code === code);
   if (!c) return;
   document.getElementById('drawerFlag').textContent = c.flag;
   document.getElementById('drawerTitle').textContent = c.name;
-  document.getElementById('drawerMeta').textContent = `${c.continent} · ${c.capital} · ${c.domain} · ${c.drive==='left'?'Left-Hand Traffic':'Right-Hand Traffic'}`;
+  document.getElementById('drawerMeta').textContent = `${c.continent} · ${c.capital} · ${c.domain} · ${c.drive==='left'?'Left-Hand Traffic (LHT)':'Right-Hand Traffic (RHT)'} · ${c.hemi==='south'?'Southern Hem. (Sun N)':'Northern Hem. (Sun S)'}`;
+  const covEl = document.getElementById('drawerCovBadge');
+  covEl.classList.remove('hidden', 'badge-new');
+  covEl.textContent = c.coverage;
+  if (isNewCoverage(c)) {
+    covEl.className = 'badge-new px-2 py-0.5 rounded-full text-[11px] font-mono font-bold';
+  } else {
+    covEl.className = 'px-2 py-0.5 rounded-full text-[11px] font-mono bg-[var(--content)] border border-[var(--card-border)] text-[var(--muted-foreground)]';
+  }
 
-  const bol = c.bollards.filter(x=>x!=='none').map(bid => {
-    const b = BOLLARD_TYPES.find(t=>t.id===bid);
-    return b ? `<div class="flex flex-col items-center gap-1 bg-[var(--content)] rounded-xl p-2.5 border border-[var(--card-border)]">${bollardSVG(bid,'sm')}<span class="text-xs font-medium text-center">${b.name}</span></div>` : '';
-  }).join('') || `<span class="text-xs text-[var(--muted-foreground)]">No standard national bollard</span>`;
+  const bolCards = c.bollards.filter(x => x !== 'none').map(bid => {
+    const b = BOLLARD_TYPES.find(t => t.id === bid);
+    return b ? `<div class="svg-stage rounded-xl p-2 flex flex-col items-center gap-1 shrink-0">${bollardSVG(bid, 'md')}<span class="text-[11px] font-bold text-center max-w-[120px] leading-tight">${esc(b.name)}</span></div>` : '';
+  }).join('');
 
-  const poles = c.poles.filter(x=>x!=='none').map(pid => {
-    const p = POLE_TYPES.find(t=>t.id===pid);
-    return p ? `<div class="flex flex-col items-center gap-1 bg-[var(--content)] rounded-xl p-2.5 border border-[var(--card-border)]">${poleSVG(pid,'sm')}<span class="text-xs font-medium text-center">${p.name}</span></div>` : '';
-  }).join('') || `<span class="text-xs text-[var(--muted-foreground)]">—</span>`;
+  const poleCards = c.poles.filter(x => x !== 'none').map(pid => {
+    const p = POLE_TYPES.find(t => t.id === pid);
+    return p ? `<div class="svg-stage rounded-xl p-2 flex flex-col items-center gap-1 shrink-0">${poleSVG(pid, 'md')}<span class="text-[11px] font-bold text-center max-w-[100px] leading-tight">${esc(p.name)}</span></div>` : '';
+  }).join('');
 
-  const plates = c.plates.map(pid => {
-    const p = PLATE_TYPES.find(t=>t.id===pid);
-    return `<div class="flex items-center gap-2.5 bg-[var(--content)] rounded-xl p-2.5 border border-[var(--card-border)]">${plateSVG(pid,'sm')}<span class="text-xs font-medium">${p?p.name:pid}</span></div>`;
+  const plateCards = c.plates.map(pid => {
+    const p = PLATE_TYPES.find(t => t.id === pid);
+    return `<div class="svg-stage rounded-xl px-2.5 py-2 flex flex-col items-center gap-1 shrink-0">${plateSVG(pid, 'md')}<span class="text-[11px] font-bold">${esc(p ? p.name : pid)}</span></div>`;
+  }).join('');
+
+  const roadCards = c.roadLines.map(r => {
+    const rt = ROAD_LINE_TYPES.find(x => x.id === r);
+    return `<div class="svg-stage rounded-xl px-2 py-2 flex flex-col items-center gap-1 shrink-0">${roadLineSVG(r, 'sm')}<span class="text-[11px] font-bold">${esc(rt ? rt.short : r)}</span></div>`;
+  }).join('');
+
+  const chevCards = (c.chevrons || []).map(cid => {
+    const ch = CHEVRON_TYPES.find(x => x.id === cid);
+    return ch ? `<div class="svg-stage rounded-xl px-2 py-1.5 flex flex-col items-center gap-0.5 shrink-0">${chevronSVG(ch.bg, ch.fg, 'sm')}<span class="text-[11px] font-bold">${esc(ch.name)}</span></div>` : '';
   }).join('');
 
   document.getElementById('drawerBody').innerHTML = `
+    <!-- 1. Instant Tells -->
     <div class="bg-[var(--secondary)] text-[var(--secondary-foreground)] rounded-xl p-3.5 border border-[var(--primary)]">
-      <div class="text-xs font-extrabold uppercase tracking-wider opacity-75 mb-1">Top Instant Tells</div>
+      <div class="text-xs font-extrabold uppercase tracking-wider opacity-75 mb-1">1 · Top Instant Tells</div>
       <div class="text-sm font-semibold leading-relaxed">${esc(c.tells)}</div>
     </div>
 
-    ${COUNTRY_SCRIPTS[c.code] ? `
+    <!-- 2. Identifier Script -->
+    ${c.scriptInfo ? `
       <div class="bg-[var(--content)] rounded-xl p-3.5 border border-[var(--border)] space-y-1.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="text-xs font-extrabold uppercase tracking-wider text-[var(--muted-foreground)]">Identifier Script</span>
-          <span class="text-xs font-semibold text-[var(--link)]">${esc(COUNTRY_SCRIPTS[c.code].label)}</span>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-[var(--muted-foreground)]">2 · Identifier Script</span>
+          <span class="text-xs font-semibold text-[var(--link)]">${esc(c.scriptInfo.label)}</span>
         </div>
-        <div class="text-lg font-extrabold tracking-wide leading-snug break-words">${esc(COUNTRY_SCRIPTS[c.code].chars)}</div>
-        <div class="text-xs font-mono text-[var(--foreground)] bg-[var(--card)] rounded-lg px-2.5 py-1.5 border border-[var(--card-border)]">e.g. ${esc(COUNTRY_SCRIPTS[c.code].sample)}</div>
-        <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${esc(COUNTRY_SCRIPTS[c.code].note)}</p>
+        <div class="text-lg font-extrabold tracking-wide leading-snug break-words">${esc(c.scriptInfo.chars)}</div>
+        <div class="text-xs font-mono text-[var(--foreground)] bg-[var(--card)] rounded-lg px-2.5 py-1.5 border border-[var(--card-border)]">e.g. ${esc(c.scriptInfo.sample)}</div>
+        <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${esc(c.scriptInfo.note)}</p>
       </div>` : ''}
 
+    <!-- 3. Key Quick Facts -->
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
       <div class="bg-[var(--content)] rounded-xl p-2.5 border border-[var(--card-border)]"><div class="text-[var(--muted-foreground)]">Stop Sign</div><div class="font-extrabold font-mono mt-0.5">${esc(c.stop)}</div></div>
-      <div class="bg-[var(--content)] rounded-xl p-2.5 border border-[var(--card-border)]"><div class="text-[var(--muted-foreground)]">Street Word</div><div class="font-extrabold mt-0.5 truncate">${esc(c.street||'—')}</div></div>
-      <div class="bg-[var(--content)] rounded-xl p-2.5 border border-[var(--card-border)]"><div class="text-[var(--muted-foreground)]">Phone</div><div class="font-extrabold font-mono mt-0.5">${esc(c.phone)}</div></div>
+      <div class="bg-[var(--content)] rounded-xl p-2.5 border border-[var(--card-border)]"><div class="text-[var(--muted-foreground)]">Street Word</div><div class="font-extrabold mt-0.5 truncate" title="${esc(c.street)}">${esc(c.street||'—')}</div></div>
+      <div class="bg-[var(--content)] rounded-xl p-2.5 border border-[var(--card-border)]"><div class="text-[var(--muted-foreground)]">Phone Code</div><div class="font-extrabold font-mono mt-0.5">${esc(c.phone)}</div></div>
       <div class="bg-[var(--content)] rounded-xl p-2.5 border border-[var(--card-border)]"><div class="text-[var(--muted-foreground)]">Currency</div><div class="font-extrabold mt-0.5">${esc(c.currency)}</div></div>
     </div>
 
-    <div class="space-y-2">
-      <div class="text-xs font-extrabold uppercase tracking-wider text-[var(--muted-foreground)]">Visual Hardware</div>
-      <div class="flex flex-wrap gap-2">${bol}${poles}</div>
+    <!-- 4. Bollards (Front / Back) -->
+    <div class="bg-[var(--content)] rounded-xl p-3.5 border border-[var(--card-border)] space-y-2">
+      <div class="text-xs font-extrabold uppercase tracking-wider text-[var(--muted-foreground)]">4 · Roadside Bollards (Front &amp; Back)</div>
+      ${bolCards ? `<div class="flex flex-wrap gap-2">${bolCards}</div>` : ''}
+      <p class="text-xs leading-relaxed">${esc(c.bollardNote)}</p>
     </div>
 
-    <div class="space-y-2">
-      <div class="text-xs font-extrabold uppercase tracking-wider text-[var(--muted-foreground)]">License Plates &amp; Road Lines</div>
-      <div class="flex flex-wrap gap-2">
-        ${plates}
-        ${c.roadLines.map(r => `<div class="flex items-center gap-2 bg-[var(--content)] rounded-xl p-2.5 border border-[var(--card-border)]">${roadLineSVG(r,'sm')}<span class="text-xs font-medium">${(ROAD_LINE_TYPES.find(x=>x.id===r)||{name:r}).name}</span></div>`).join('')}
+    <!-- 5. Utility Poles -->
+    <div class="bg-[var(--content)] rounded-xl p-3.5 border border-[var(--card-border)] space-y-2">
+      <div class="text-xs font-extrabold uppercase tracking-wider text-[var(--muted-foreground)]">5 · Utility Poles</div>
+      ${poleCards ? `<div class="flex flex-wrap gap-2">${poleCards}</div>` : ''}
+      <p class="text-xs leading-relaxed">${esc(c.poleNote)}</p>
+    </div>
+
+    <!-- 6. License Plates -->
+    <div class="bg-[var(--content)] rounded-xl p-3.5 border border-[var(--card-border)] space-y-2">
+      <div class="text-xs font-extrabold uppercase tracking-wider text-[var(--muted-foreground)]">6 · License Plates</div>
+      <div class="flex flex-wrap gap-2">${plateCards}</div>
+      <p class="text-xs leading-relaxed">${esc(c.plateNote)}</p>
+    </div>
+
+    <!-- 7. Road Markings -->
+    <div class="bg-[var(--content)] rounded-xl p-3.5 border border-[var(--card-border)] space-y-2">
+      <div class="text-xs font-extrabold uppercase tracking-wider text-[var(--muted-foreground)]">7 · Road Lines &amp; Markings</div>
+      <div class="flex flex-wrap gap-2">${roadCards}</div>
+      <p class="text-xs leading-relaxed">${esc(c.roadNote)}</p>
+    </div>
+
+    <!-- 8. Signage & Chevrons -->
+    <div class="bg-[var(--content)] rounded-xl p-3.5 border border-[var(--card-border)] space-y-2">
+      <div class="text-xs font-extrabold uppercase tracking-wider text-[var(--muted-foreground)]">8 · Signage &amp; Curve Chevrons</div>
+      ${chevCards ? `<div class="flex flex-wrap gap-2">${chevCards}</div>` : ''}
+      <p class="text-xs leading-relaxed">${esc(c.signNote)}</p>
+    </div>
+
+    <!-- 9. Google Car & Camera -->
+    <div class="bg-[var(--content)] rounded-xl p-3.5 border border-[var(--card-border)] space-y-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-[var(--muted-foreground)]">9 · Google Car &amp; Camera</span>
+        <span class="px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--card-border)] text-xs font-mono font-bold">Gen ${c.gens.join(' / ')}</span>
+      </div>
+      <p class="text-xs leading-relaxed">${esc(c.carNote)}</p>
+      <div class="flex flex-wrap gap-1.5 text-xs">
+        ${c.cars.map(cr => `<span class="px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--card-border)]">${esc((CAR_OPTIONS.find(x=>x.id===cr)||{label:cr}).label)}</span>`).join('')}
       </div>
     </div>
 
+    <!-- 10. Landscape & Region Guessing -->
     <div class="bg-[var(--content)] rounded-xl p-3.5 border border-[var(--card-border)] space-y-1.5">
-      <div class="text-xs font-extrabold uppercase tracking-wider text-[var(--muted-foreground)]">Region Guessing &amp; Pinpointing</div>
-      <p class="text-xs leading-relaxed">${esc(c.details)}</p>
+      <div class="text-xs font-extrabold uppercase tracking-wider text-[var(--muted-foreground)]">10 · Landscape &amp; Region Guessing</div>
+      <p class="text-xs leading-relaxed">${esc(c.landscape)}</p>
     </div>
 
     <div class="flex flex-wrap gap-1.5 text-xs">
-      <span class="px-2 py-0.5 rounded-full bg-[var(--content)] border border-[var(--card-border)] font-mono">Gen ${c.gens.join(' / ')}</span>
-      ${c.cars.map(cr => `<span class="px-2 py-0.5 rounded-full bg-[var(--content)] border border-[var(--card-border)]">${cr}</span>`).join('')}
-      ${c.scripts.map(sc => `<span class="px-2 py-0.5 rounded-full bg-[var(--content)] border border-[var(--card-border)]">${(SCRIPT_META.find(x=>x.id===sc)||{name:sc}).name}</span>`).join('')}
+      ${c.scripts.map(sc => `<span class="px-2 py-0.5 rounded-full bg-[var(--content)] border border-[var(--card-border)]">${esc((SCRIPT_META.find(x=>x.id===sc)||{name:sc}).name)}</span>`).join('')}
     </div>`;
 
   document.getElementById('countryDrawer').classList.remove('hidden');
@@ -1870,13 +1469,13 @@ function openCompareModal(packId) {
   document.getElementById('compareTitle').textContent = pk.label;
   document.getElementById('compareDesc').textContent = pk.desc;
   document.getElementById('compareTableWrap').innerHTML = `
-    <table class="w-full text-xs border-collapse min-w-[640px]">
+    <table class="w-full text-xs border-collapse min-w-[720px]">
       <thead>
         <tr class="border-b border-[var(--border)] text-left text-[var(--muted-foreground)]">
           <th class="py-2 pr-3">Country</th>
           <th class="py-2 pr-3">Road</th>
           <th class="py-2 pr-3">Plate</th>
-          <th class="py-2 pr-3">Bollard</th>
+          <th class="py-2 pr-3">Bollard (F/B)</th>
           <th class="py-2 pr-3">Drive / TLD / Stop</th>
           <th class="py-2">Instant Tell</th>
         </tr>
@@ -1886,11 +1485,11 @@ function openCompareModal(packId) {
           const bol = c.bollards.find(b=>b!=='none');
           return `
             <tr class="${i%2===0?'bg-[var(--content)]':''} border-b border-[var(--card-border)] align-middle">
-              <td class="py-2.5 px-2 font-extrabold whitespace-nowrap">${c.flag} ${c.name}</td>
-              <td class="py-2.5 pr-3">${roadLineSVG(c.roadLines[0],'xs')}</td>
-              <td class="py-2.5 pr-3">${plateSVG(c.plates[0],'xs')}</td>
-              <td class="py-2.5 pr-3">${bol ? bollardSVG(bol,'sm') : '—'}</td>
-              <td class="py-2.5 pr-3 font-mono whitespace-nowrap"><strong>${c.drive==='left'?'LHT':'RHT'}</strong> · ${c.domain}<br/><span class="text-[var(--muted-foreground)]">${esc(c.stop)}</span></td>
+              <td class="py-2.5 px-2 font-extrabold whitespace-nowrap">${c.flag} ${esc(c.name)}</td>
+              <td class="py-2.5 pr-3"><div class="svg-stage-sm rounded p-0.5 inline-flex">${roadLineSVG(c.roadLines[0],'xs')}</div></td>
+              <td class="py-2.5 pr-3"><div class="svg-stage-sm rounded p-0.5 inline-flex">${plateSVG(c.plates[0],'xs')}</div></td>
+              <td class="py-2.5 pr-3">${bol ? `<div class="svg-stage-sm rounded p-0.5 inline-flex">${bollardSVG(bol,'md')}</div>` : '—'}</td>
+              <td class="py-2.5 pr-3 font-mono whitespace-nowrap"><strong>${c.drive==='left'?'LHT':'RHT'}</strong> · ${esc(c.domain)}<br/><span class="text-[var(--muted-foreground)]">${esc(c.stop)}</span></td>
               <td class="py-2.5 pr-2 leading-relaxed">${esc(c.tells)}</td>
             </tr>`;
         }).join('')}
@@ -1900,14 +1499,15 @@ function openCompareModal(packId) {
 }
 
 // =========================================================================
-// FLASH DRILL (with keyboard shortcuts!)
+// FLASH DRILL (Domain, Bollard, Plate, Pole, Instant Tells)
 // =========================================================================
 function nextDrillQuestion() {
   const cat = state.drill.cat;
-  const pick = cat === 'all' ? ['domain','bollard','car','clue'][Math.floor(Math.random()*4)] : cat;
+  const pick = cat === 'all' ? ['domain','bollard','plate','pole','clue'][Math.floor(Math.random()*5)] : cat;
   let pool = COUNTRIES;
-  if (pick === 'bollard') pool = COUNTRIES.filter(c => c.bollards.some(b=>b!=='none'));
-  if (pick === 'car') pool = COUNTRIES.filter(c => c.cars.some(x => ['tape','snorkel','follow-car','red-car','sky-rifts','big-blur','roof-rack'].includes(x)));
+  if (pick === 'bollard') pool = COUNTRIES.filter(c => c.bollards.some(b => b !== 'none'));
+  if (pick === 'pole') pool = COUNTRIES.filter(c => c.poles.some(p => p !== 'none'));
+  if (pick === 'plate') pool = COUNTRIES.filter(c => c.plates && c.plates.length > 0 && !['eu-blue','us-short','plain-white'].includes(c.plates[0]));
 
   const answer = pool[Math.floor(Math.random()*pool.length)];
   const distractors = COUNTRIES.filter(c => c.code !== answer.code).sort(() => Math.random() - 0.5).slice(0, 3);
@@ -1916,14 +1516,19 @@ function nextDrillQuestion() {
   let promptLabel = '', promptVisual = '';
   if (pick === 'domain') {
     promptLabel = 'Internet Domain (TLD)';
-    promptVisual = `<div class="text-4xl font-mono font-extrabold text-[var(--link)] py-4">${answer.domain}</div>`;
+    promptVisual = `<div class="text-4xl font-mono font-extrabold text-[var(--link)] py-4">${esc(answer.domain)}</div>`;
   } else if (pick === 'bollard') {
-    const bid = answer.bollards.find(b=>b!=='none');
-    promptLabel = 'Roadside Bollard';
-    promptVisual = `<div class="flex flex-col items-center gap-2 py-2">${bollardSVG(bid)}<span class="text-xs text-[var(--muted-foreground)]">${(BOLLARD_TYPES.find(x=>x.id===bid)||{name:''}).name}</span></div>`;
-  } else if (pick === 'car') {
-    promptLabel = 'Street View Car / Camera Meta';
-    promptVisual = `<div class="text-base font-bold py-4">${esc(answer.tells.split('+')[0].trim())} · Gen ${answer.gens.join('/')} · ${answer.drive==='left'?'LHT':'RHT'}</div>`;
+    const bid = answer.bollards.find(b => b !== 'none');
+    promptLabel = 'Roadside Bollard (Front & Back)';
+    promptVisual = `<div class="flex flex-col items-center gap-2 py-2"><div class="svg-stage rounded-xl p-3">${bollardSVG(bid, 'md')}</div><span class="text-xs text-[var(--muted-foreground)]">${esc((BOLLARD_TYPES.find(x=>x.id===bid)||{name:''}).name)}</span></div>`;
+  } else if (pick === 'plate') {
+    const pid = answer.plates[0];
+    promptLabel = 'License Plate Pattern';
+    promptVisual = `<div class="flex flex-col items-center gap-2 py-3"><div class="svg-stage rounded-xl px-4 py-3">${plateSVG(pid, 'md')}</div><span class="text-xs text-[var(--muted-foreground)]">${esc((PLATE_TYPES.find(x=>x.id===pid)||{name:''}).name)}</span></div>`;
+  } else if (pick === 'pole') {
+    const pid = answer.poles.find(p => p !== 'none');
+    promptLabel = 'Utility Pole';
+    promptVisual = `<div class="flex flex-col items-center gap-2 py-2"><div class="svg-stage rounded-xl p-3">${poleSVG(pid, 'md')}</div><span class="text-xs text-[var(--muted-foreground)]">${esc((POLE_TYPES.find(x=>x.id===pid)||{name:''}).name)}</span></div>`;
   } else {
     promptLabel = 'Instant Tells';
     promptVisual = `<div class="text-sm font-medium leading-relaxed py-3 max-w-md mx-auto">${esc(answer.tells)}</div>`;
@@ -1968,14 +1573,14 @@ function renderDrill() {
         return `<button type="button" data-opt="${opt.code}" ${state.drill.answered?'disabled':''} class="atlas-card rounded-xl px-3.5 py-3 text-left flex items-center gap-3 cursor-pointer ${style}">
           <span class="w-5 h-5 rounded bg-[var(--content)] border border-[var(--border)] flex items-center justify-center text-xs font-mono font-bold text-[var(--muted-foreground)] shrink-0">${idx+1}</span>
           <span class="text-2xl leading-none">${opt.flag}</span>
-          <span class="text-sm font-bold">${opt.name}</span>
+          <span class="text-sm font-bold">${esc(opt.name)}</span>
         </button>`;
       }).join('')}
     </div>
     ${state.drill.answered ? `
       <div class="fade-up rounded-xl p-3.5 border flex flex-wrap items-center justify-between gap-3 bg-[var(--content)] ${ok?'border-[var(--success)]':'border-[var(--error)]'}">
         <div class="text-xs leading-relaxed">
-          <strong class="${ok?'text-[var(--success)]':'text-[var(--error)]'}">${ok ? 'Nice!' : `It was ${cur.answer.flag} ${cur.answer.name}`}</strong> — ${esc(cur.answer.tells)}
+          <strong class="${ok?'text-[var(--success)]':'text-[var(--error)]'}">${ok ? 'Nice!' : `It was ${cur.answer.flag} ${esc(cur.answer.name)}`}</strong> — ${esc(cur.answer.tells)}
         </div>
         <button id="nextDrillBtn" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer shrink-0">Next →</button>
       </div>` : ''}`;
@@ -1997,14 +1602,13 @@ function switchTab(tab) {
 }
 
 function resetAll() {
+  state.newOnly = false;
   Object.keys(state.filters).forEach(k => state.filters[k] = '');
   syncDockState();
   renderSolver();
 }
 
 function wireEvents() {
-  
-  // Theme toggle
   const syncThemeIcon = () => {
     const t = document.documentElement.getAttribute('data-theme') || 'dark';
     const ic = document.getElementById('themeIcon');
@@ -2022,7 +1626,6 @@ function wireEvents() {
   document.getElementById('brandHomeBtn').addEventListener('click', () => switchTab('solver'));
   document.querySelectorAll('#tabBar [role="tab"]').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
 
-  // Global search syncs straight to Solver query
   document.getElementById('globalSearch').addEventListener('input', e => {
     state.filters.query = e.target.value;
     if (state.tab !== 'solver' && e.target.value.trim().length > 0) switchTab('solver');
@@ -2032,6 +1635,12 @@ function wireEvents() {
 
   document.getElementById('f-domain').addEventListener('input', e => {
     state.filters.domain = e.target.value;
+    syncDockState();
+    renderSolver();
+  });
+
+  document.getElementById('newOnlyBtn').addEventListener('click', () => {
+    state.newOnly = !state.newOnly;
     syncDockState();
     renderSolver();
   });
@@ -2059,7 +1668,6 @@ function wireEvents() {
     nextDrillQuestion();
   }));
 
-  // Drawers & Modals
   const closeDrawer = () => document.getElementById('countryDrawer').classList.add('hidden');
   document.getElementById('closeDrawerBtn').addEventListener('click', closeDrawer);
   document.getElementById('countryDrawer').addEventListener('click', e => { if (e.target.id === 'countryDrawer') closeDrawer(); });
@@ -2067,7 +1675,6 @@ function wireEvents() {
   document.getElementById('closeCompareBtn').addEventListener('click', closeCompare);
   document.getElementById('compareModal').addEventListener('click', e => { if (e.target.id === 'compareModal') closeCompare(); });
 
-  // Keyboard shortcuts
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') { closeDrawer(); closeCompare(); return; }
     if (e.key === '/' && document.activeElement.tagName !== 'INPUT') {
@@ -2089,7 +1696,6 @@ function wireEvents() {
   });
 }
 
-// Init
 buildVisualDock();
 renderReferenceTabs();
 wireEvents();

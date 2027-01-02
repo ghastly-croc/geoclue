@@ -1,9 +1,6 @@
-// GeoClue Chrome Side Panel Extension (Manifest V3)
+// GeoClue Chrome Side Panel Extension v2 (Manifest V3)
 // Zero inline scripts / eval — 100% CSP compliant.
 
-// =========================================================================
-// STORAGE ADAPTER (chrome.storage.local with localStorage fallback)
-// =========================================================================
 const store = {
   async get(key, fallback) {
     try {
@@ -28,13 +25,11 @@ const store = {
   }
 };
 
-// =========================================================================
-// STATE
-// =========================================================================
 const state = {
   tab: 'solve',
   visualTab: 'bollards',
   ranked: false,
+  newOnly: false,
   showAllMatches: false,
   theme: 'dark',
   filters: {
@@ -42,24 +37,25 @@ const state = {
     script: '', roadLine: '', bollard: '', pole: '', plate: '',
     chevron: '', stop: '', car: '', gen: '',
   },
-  customNotes: {},   // { "IN": ["044 = Chennai", ...], ... }
+  customNotes: {},
   scratchpad: '',
   drill: { cat: 'all', streak: 0, correct: 0, total: 0, current: null, answered: false },
 };
 
 const esc = (s) => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const isNewCoverage = (c) => /NEW|RETURNED/.test(c.coverage || '');
 const validDomains = new Set(COUNTRIES.map(c => c.domain.toLowerCase().replace(/^\./, '')));
 const STOP_WORDS = ['STOP','PARE','ALTO','DUR','BERHENTI','ARRÊT','止まれ','정지','停','หยุด'];
 
 // =========================================================================
-// SMART AUTO-DETECT PARSER (Type/paste raw text -> auto-apply clue chips!)
+// SMART AUTO-DETECT PARSER
 // =========================================================================
 function smartParseAndApply(rawText) {
   const text = (rawText || '').trim();
   if (!text) return [];
   const applied = [];
 
-  // 1. Detect domain (.ro, .co.uk, www.example.ro, https://site.lk/path, etc.)
+  // 1. Domain (.ro, www.example.ro, https://site.om/path, etc.) — reversed so shop.co.uk picks .uk
   const domainMatches = text.toLowerCase().match(/\.([a-z]{2})(?=$|[\s/:?#.,])/g) || [];
   for (let i = domainMatches.length - 1; i >= 0; i--) {
     const code = domainMatches[i].slice(1);
@@ -69,14 +65,13 @@ function smartParseAndApply(rawText) {
       break;
     }
   }
-  // Check bare 2-letter domain like "ro" or ".ro"
   const bare = text.toLowerCase().replace(/^\./, '').trim();
   if (!state.filters.domain && validDomains.has(bare) && bare.length === 2) {
     state.filters.domain = bare;
     applied.push(`.${bare}`);
   }
 
-  // 2. Detect stop words
+  // 2. Stop words
   const upper = text.toUpperCase();
   for (const sw of STOP_WORDS) {
     if (sw.length >= 2 && (upper === sw || (sw !== 'STOP' && upper.includes(sw)))) {
@@ -86,8 +81,9 @@ function smartParseAndApply(rawText) {
     }
   }
 
-  // 3. Detect Unicode scripts & telltale diacritics
+  // 3. Unicode scripts (incl. Georgian!)
   const scriptChecks = [
+    [/[\u10A0-\u10FF]/, 'georgian', 'Georgian'],
     [/[\u0E00-\u0E7F]/, 'thai', 'Thai'],
     [/[\u1780-\u17FF]/, 'khmer', 'Khmer'],
     [/[\u0E80-\u0EFF]/, 'lao', 'Lao'],
@@ -113,7 +109,7 @@ function smartParseAndApply(rawText) {
     }
   }
 
-  // 4. Driving side shortcuts
+  // 4. Driving side
   if (/\blht\b|drive\s*left|left\s*side/i.test(text)) {
     state.filters.drive = 'left';
     applied.push('LHT');
@@ -122,25 +118,26 @@ function smartParseAndApply(rawText) {
     applied.push('RHT');
   }
 
-  // 5. Car meta keywords
+  // 5. Car meta keywords (incl. low-cam!)
   const carKw = [
+    [/low[\s-]*cam|shitcam/i, 'low-cam', 'Low cam'],
+    [/big\s*blur|huge\s*blur/i, 'big-blur', 'Big blur'],
     [/snorkel/i, 'snorkel', 'Snorkel'],
     [/follow\s*car|police\s*car/i, 'follow-car', 'Follow car'],
     [/sky\s*rift|rift/i, 'sky-rifts', 'Sky rifts'],
     [/black\s*tape|ghana\s*tape/i, 'tape', 'Rack + tape'],
     [/roof\s*rack/i, 'roof-rack', 'Roof rack'],
     [/trekker|tripod/i, 'trekker', 'Trekker'],
+    [/pickup/i, 'pickup', 'Pickup'],
   ];
   for (const [re, id, label] of carKw) {
     if (re.test(text)) { state.filters.car = id; applied.push(label); break; }
   }
 
-  // 6. If nothing structural matched, or extra text remains for exact diacritics/words, put in query search
   if (applied.length === 0) {
     state.filters.query = text;
     applied.push(`"${text}"`);
   }
-
   return applied;
 }
 
@@ -157,48 +154,51 @@ function showToast(msg) {
 // BUILD COMPACT VISUAL CLUE DOCK
 // =========================================================================
 function buildDock() {
+  document.getElementById('extPlateHeading').textContent = `License Plates (${PLATE_TYPES.length})`;
+  document.getElementById('extBollardHeading').textContent = `Bollards (${BOLLARD_TYPES.length})`;
+  document.getElementById('extPoleHeading').textContent = `Utility Poles (${POLE_TYPES.length})`;
+
   document.getElementById('dockRoadLines').innerHTML = ROAD_LINE_TYPES.map(r => `
     <button type="button" data-fg="roadLine" data-val="${r.id}" title="${esc(r.name)}" class="swatch rounded-lg p-1 flex flex-col items-center gap-0.5 cursor-pointer">
-      ${roadLineSVG(r.id, 'sm')}
-      <span class="text-xs leading-none truncate w-full text-center">${r.short}</span>
+      <div class="svg-stage-sm rounded p-0.5 w-full flex justify-center">${roadLineSVG(r.id, 'sm')}</div>
+      <span class="text-xs leading-none truncate w-full text-center">${esc(r.short)}</span>
     </button>`).join('');
 
   document.getElementById('dockStopSigns').innerHTML = STOP_WORDS.map(w => `
     <button type="button" data-fg="stop" data-val="${w}" class="swatch px-1.5 py-0.5 rounded text-xs font-bold font-mono cursor-pointer flex items-center gap-1">
-      <span class="w-1.5 h-1.5 rounded-sm shrink-0 bg-red-600"></span>${w}
+      <span class="w-1.5 h-1.5 rounded-sm shrink-0" style="background:#dc2626"></span>${w}
     </button>`).join('');
 
   document.getElementById('dockChevrons').innerHTML = CHEVRON_TYPES.map(c => `
     <button type="button" data-fg="chevron" data-val="${c.id}" title="${esc(c.name)}" class="swatch rounded-lg p-1 flex flex-col items-center gap-0.5 cursor-pointer">
-      ${chevronSVG(c.bg, c.fg, 'sm')}
-      <span class="text-xs leading-none truncate w-full text-center">${c.name}</span>
+      <div class="svg-stage-sm rounded p-0.5 w-full flex justify-center">${chevronSVG(c.bg, c.fg, 'sm')}</div>
+      <span class="text-xs leading-none truncate w-full text-center">${esc(c.name)}</span>
     </button>`).join('');
 
   document.getElementById('dockPlates').innerHTML = PLATE_TYPES.map(p => `
     <button type="button" data-fg="plate" data-val="${p.id}" title="${esc(p.name + ': ' + p.note)}" class="swatch rounded-lg p-1 flex flex-col items-center gap-0.5 cursor-pointer">
-      ${plateSVG(p.id, 'sm')}
-      <span class="text-xs leading-none truncate w-full text-center">${p.name}</span>
+      <div class="svg-stage-sm rounded px-0.5 py-0.5 w-full flex justify-center">${plateSVG(p.id, 'sm')}</div>
+      <span class="text-xs leading-none truncate w-full text-center">${esc(p.name)}</span>
     </button>`).join('');
 
   document.getElementById('dockBollards').innerHTML = BOLLARD_TYPES.map(b => `
     <button type="button" data-fg="bollard" data-val="${b.id}" title="${esc(b.name + ' — ' + b.note)}" class="swatch rounded-lg py-1 px-0.5 flex flex-col items-center gap-0.5 cursor-pointer">
-      ${bollardSVG(b.id, 'sm')}
-      <span class="text-xs leading-none truncate w-full text-center">${b.countries[0]}</span>
+      <div class="svg-stage-sm rounded px-1 py-0.5 flex justify-center">${bollardSVG(b.id, 'sm')}</div>
+      <span class="text-xs leading-none truncate w-full text-center font-mono">${b.countries[0]}</span>
     </button>`).join('');
 
   document.getElementById('dockPoles').innerHTML = POLE_TYPES.map(p => `
     <button type="button" data-fg="pole" data-val="${p.id}" title="${esc(p.name + ' — ' + p.note)}" class="swatch rounded-lg p-1 flex flex-col items-center gap-0.5 cursor-pointer">
-      ${poleSVG(p.id, 'sm')}
-      <span class="text-xs leading-none truncate w-full text-center">${p.name.split(' ')[0]}</span>
+      <div class="svg-stage-sm rounded px-1 py-0.5 w-full flex justify-center">${poleSVG(p.id, 'sm')}</div>
+      <span class="text-xs leading-none truncate w-full text-center">${esc(p.name.split(' ')[0])}</span>
     </button>`).join('');
 
   document.getElementById('dockScripts').innerHTML = SCRIPT_META.map(s => `
-    <button type="button" data-fg="script" data-val="${s.id}" title="${esc(s.name)}" class="swatch px-2 py-0.5 rounded-md text-xs font-bold cursor-pointer">${s.short}</button>`).join('');
+    <button type="button" data-fg="script" data-val="${s.id}" title="${esc(s.name)}" class="swatch px-2 py-0.5 rounded-md text-xs font-bold cursor-pointer">${esc(s.short)}</button>`).join('');
 
   document.getElementById('dockCars').innerHTML = CAR_OPTIONS.map(c => `
-    <button type="button" data-fg="car" data-val="${c.id}" class="swatch px-2 py-0.5 rounded-md text-xs font-semibold cursor-pointer">${c.label}</button>`).join('');
+    <button type="button" data-fg="car" data-val="${c.id}" class="swatch px-2 py-0.5 rounded-md text-xs font-semibold cursor-pointer">${esc(c.label)}</button>`).join('');
 
-  // Populate country dropdown in Notes tab
   document.getElementById('metaCountrySelect').innerHTML = [...COUNTRIES]
     .sort((a,b) => a.name.localeCompare(b.name))
     .map(c => `<option value="${c.code}">${c.flag} ${esc(c.name)} (${c.domain})</option>`).join('');
@@ -236,6 +236,7 @@ function syncUI() {
     });
   });
   document.getElementById('f-domain').value = f.domain;
+  document.getElementById('newOnlyBtn').setAttribute('data-active', state.newOnly ? 'true' : 'false');
   document.getElementById('dot-core').classList.toggle('hidden', !(f.drive || f.hemisphere || f.continent || f.domain.trim()));
   document.getElementById('dot-road').classList.toggle('hidden', !(f.roadLine || f.stop || f.chevron));
   document.getElementById('dot-plate').classList.toggle('hidden', !f.plate);
@@ -264,6 +265,7 @@ function evaluateCountry(c) {
   const f = state.filters;
   let active = 0, matched = 0;
   const check = (cond) => { active++; if (cond) matched++; };
+  if (state.newOnly) check(isNewCoverage(c));
   if (f.drive) check(c.drive === f.drive);
   if (f.hemisphere) check(c.hemi === f.hemisphere);
   if (f.continent) check(c.continent === f.continent);
@@ -282,9 +284,10 @@ function evaluateCountry(c) {
   }
   if (f.query.trim()) {
     const q = f.query.trim().toLowerCase();
-    const sc = COUNTRY_SCRIPTS[c.code] || {};
+    const sc = c.scriptInfo || {};
     const userNotes = (state.customNotes[c.code] || []).join(' ');
-    const hay = `${c.name} ${c.capital} ${c.continent} ${c.domain} ${c.stop} ${c.street} ${c.phone} ${c.currency} ${c.tells} ${c.details} ${c.scripts.join(' ')} ${sc.label||''} ${sc.chars||''} ${sc.sample||''} ${userNotes}`.toLowerCase();
+    const stripNeg = (s) => String(s || '').replace(/\b(no|not|never)\s+[^,;·+().]+/gi, '');
+    const hay = `${c.name} ${c.capital} ${c.continent} ${c.domain} ${c.stop} ${c.street} ${c.phone} ${c.currency} ${c.coverage} ${stripNeg(c.tells)} ${stripNeg(c.carNote)} ${stripNeg(c.bollardNote)} ${stripNeg(c.poleNote)} ${stripNeg(c.plateNote)} ${stripNeg(c.roadNote)} ${stripNeg(c.signNote)} ${stripNeg(c.landscape)} ${c.scripts.join(' ')} ${stripNeg(sc.label)} ${stripNeg(sc.chars)} ${sc.sample||''} ${userNotes}`.toLowerCase();
     check(hay.includes(q));
   }
   return { country: c, active, matched };
@@ -292,6 +295,7 @@ function evaluateCountry(c) {
 
 function getActiveChips() {
   const f = state.filters, out = [];
+  if (state.newOnly) out.push(['__newOnly', 'NEW 24–26']);
   if (f.query.trim()) out.push(['query', `"${f.query.trim()}"`]);
   if (f.domain.trim()) out.push(['domain', `.${f.domain.trim().replace(/^\./,'')}`]);
   if (f.drive) out.push(['drive', f.drive === 'left' ? '◀ LHT' : 'RHT ▶']);
@@ -316,12 +320,10 @@ function renderSolver() {
   let list = state.ranked ? evals.filter(e => activeCount === 0 || e.matched > 0) : exactHits;
   list.sort((a,b) => (b.matched - a.matched) || a.country.name.localeCompare(b.country.name));
 
-  // Header badge
   document.getElementById('matchCountText').textContent = `${exactHits.length}`;
   document.getElementById('matchDot').style.background =
     exactHits.length === 1 ? 'var(--success)' : exactHits.length === 0 ? 'var(--error)' : 'var(--primary)';
 
-  // Active chips
   const chips = getActiveChips();
   const chipsEl = document.getElementById('activeCluesBar');
   if (chips.length) {
@@ -331,7 +333,8 @@ function renderSolver() {
         <span>${esc(lbl)}</span><span aria-hidden="true">✕</span>
       </button>`).join('');
     chipsEl.querySelectorAll('[data-clear]').forEach(b => b.addEventListener('click', () => {
-      state.filters[b.dataset.clear] = '';
+      if (b.dataset.clear === '__newOnly') state.newOnly = false;
+      else state.filters[b.dataset.clear] = '';
       syncUI();
       renderSolver();
     }));
@@ -340,18 +343,17 @@ function renderSolver() {
     chipsEl.innerHTML = '';
   }
 
-  // Summary text
   const sum = document.getElementById('matchesSummary');
-  if (activeCount === 0) sum.textContent = `94 countries · tap clues`;
+  if (activeCount === 0) sum.textContent = `${COUNTRIES.length} regions · tap clues`;
   else if (exactHits.length === 1 && !state.ranked) sum.textContent = `🎯 1 exact match!`;
   else if (state.ranked) sum.textContent = `${exactHits.length} exact · ${list.length} close`;
   else sum.textContent = `${exactHits.length} match${exactHits.length === 1 ? '' : 'es'}`;
 
-  // Hero card when 1 exact match
   const hero = document.getElementById('heroMatchBox');
   if (!state.ranked && exactHits.length === 1) {
     const c = exactHits[0].country;
-    const sc = COUNTRY_SCRIPTS[c.code];
+    const sc = c.scriptInfo;
+    const bol = c.bollards.find(x => x !== 'none');
     hero.classList.remove('hidden');
     hero.innerHTML = `
       <button type="button" data-open="${c.code}" class="w-full text-left bg-[var(--content)] border-2 border-[var(--success)] rounded-xl p-2.5 space-y-1.5 cursor-pointer hover:opacity-95">
@@ -359,11 +361,16 @@ function renderSolver() {
           <div class="flex items-center gap-2 min-w-0">
             <span class="text-2xl leading-none">${c.flag}</span>
             <div class="min-w-0">
-              <div class="text-sm font-extrabold truncate">${c.name} <span class="text-xs font-mono text-[var(--link)]">${c.domain}</span></div>
-              <div class="text-xs text-[var(--muted-foreground)] truncate">${c.capital} · ${c.drive==='left'?'LHT':'RHT'} · ${esc(c.stop)}</div>
+              <div class="text-sm font-extrabold truncate">${esc(c.name)} <span class="text-xs font-mono text-[var(--link)]">${esc(c.domain)}</span> ${isNewCoverage(c) ? `<span class="badge-new px-1 rounded text-[10px] font-mono">NEW</span>` : ''}</div>
+              <div class="text-xs text-[var(--muted-foreground)] truncate">${esc(c.capital)} · ${c.drive==='left'?'LHT':'RHT'} · ${esc(c.stop)} · ${esc(c.phone)}</div>
             </div>
           </div>
-          <span class="text-xs font-bold text-[var(--success)] shrink-0">Info →</span>
+          <span class="text-xs font-bold text-[var(--success)] shrink-0">10-pt →</span>
+        </div>
+        <div class="flex items-center gap-1.5 svg-stage-sm rounded-lg p-1.5">
+          ${c.roadLines[0] ? roadLineSVG(c.roadLines[0], 'xs') : ''}
+          ${c.plates[0] ? plateSVG(c.plates[0], 'xs') : ''}
+          ${bol ? bollardSVG(bol, 'xs') : ''}
         </div>
         ${sc ? `<div class="text-xs font-bold tracking-wide bg-[var(--card)] rounded-lg px-2 py-1 border border-[var(--card-border)] truncate">${esc(sc.chars)}</div>` : ''}
         <p class="text-xs text-[var(--muted-foreground)] leading-snug">${esc(c.tells)}</p>
@@ -374,7 +381,6 @@ function renderSolver() {
     hero.innerHTML = '';
   }
 
-  // Quick strip (top 8 chips when not showing full list)
   const strip = document.getElementById('quickMatchesStrip');
   const noRes = document.getElementById('noResultsBox');
   if (list.length === 0) {
@@ -382,18 +388,26 @@ function renderSolver() {
     noRes.classList.remove('hidden');
     const rec = [];
     for (const [k, lbl] of chips) {
-      const saved = state.filters[k];
-      state.filters[k] = '';
-      const cnt = COUNTRIES.map(evaluateCountry).filter(e => e.matched === e.active).length;
-      state.filters[k] = saved;
-      if (cnt > 0) rec.push({ k, lbl, cnt });
+      if (k === '__newOnly') {
+        state.newOnly = false;
+        const cnt = COUNTRIES.map(evaluateCountry).filter(e => e.matched === e.active).length;
+        state.newOnly = true;
+        if (cnt > 0) rec.push({ k, lbl, cnt });
+      } else {
+        const saved = state.filters[k];
+        state.filters[k] = '';
+        const cnt = COUNTRIES.map(evaluateCountry).filter(e => e.matched === e.active).length;
+        state.filters[k] = saved;
+        if (cnt > 0) rec.push({ k, lbl, cnt });
+      }
     }
     document.getElementById('recoveryHints').innerHTML = rec.slice(0, 3).map(r => `
       <button type="button" data-drop="${r.k}" class="px-2 py-0.5 rounded-full text-xs font-semibold bg-[var(--content)] border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer">
         Drop ${esc(r.lbl)} (${r.cnt})
       </button>`).join('');
     document.querySelectorAll('#recoveryHints [data-drop]').forEach(b => b.addEventListener('click', () => {
-      state.filters[b.dataset.drop] = '';
+      if (b.dataset.drop === '__newOnly') state.newOnly = false;
+      else state.filters[b.dataset.drop] = '';
       syncUI();
       renderSolver();
     }));
@@ -413,7 +427,6 @@ function renderSolver() {
     if (mb) mb.addEventListener('click', () => { state.showAllMatches = true; syncUI(); renderSolver(); });
   }
 
-  // Full list view
   const full = document.getElementById('fullMatchesView');
   if (state.showAllMatches) {
     full.innerHTML = list.map(ev => {
@@ -426,12 +439,12 @@ function renderSolver() {
             <div class="flex items-center gap-2 min-w-0">
               <span class="text-xl leading-none">${c.flag}</span>
               <div class="min-w-0">
-                <div class="text-xs font-extrabold truncate">${c.name} <span class="font-mono text-[var(--link)]">${c.domain}</span> ${noteCnt ? `<span class="text-[var(--warning)]">★${noteCnt}</span>` : ''}</div>
-                <div class="text-xs text-[var(--muted-foreground)]">${c.capital} · <strong class="${c.drive==='left'?'text-[var(--error)]':''}">${c.drive==='left'?'LHT':'RHT'}</strong> · ${esc(c.stop)}</div>
+                <div class="text-xs font-extrabold truncate">${esc(c.name)} <span class="font-mono text-[var(--link)]">${esc(c.domain)}</span> ${isNewCoverage(c) ? `<span class="badge-new px-1 rounded text-[10px] font-mono">NEW</span>` : ''} ${noteCnt ? `<span class="text-[var(--warning)]">★${noteCnt}</span>` : ''}</div>
+                <div class="text-xs text-[var(--muted-foreground)]">${esc(c.capital)} · <strong class="${c.drive==='left'?'text-[var(--error)]':''}">${c.drive==='left'?'LHT':'RHT'}</strong> · ${esc(c.stop)}</div>
               </div>
             </div>
             <div class="flex items-center gap-1 shrink-0">
-              ${bol ? bollardSVG(bol, 'xs') : ''}
+              ${bol ? `<div class="svg-stage-sm rounded p-0.5">${bollardSVG(bol, 'xs')}</div>` : ''}
               ${activeCount ? `<span class="px-1.5 py-0.5 rounded text-xs font-mono font-bold border border-[var(--border)]">${ev.matched}/${ev.active}</span>` : ''}
             </div>
           </div>
@@ -443,42 +456,42 @@ function renderSolver() {
 }
 
 // =========================================================================
-// COUNTRY DETAIL SHEET (w/ Identifier Script + Inline Custom Note Saver!)
+// 10-IDENTIFIER COUNTRY DETAIL SHEET (+ Inline Personal Note Saver)
 // =========================================================================
 function openSheet(code) {
   const c = COUNTRIES.find(x => x.code === code);
   if (!c) return;
-  const sc = COUNTRY_SCRIPTS[c.code];
+  const sc = c.scriptInfo;
   const bol = c.bollards.find(x => x !== 'none');
   const po = c.poles.find(x => x !== 'none');
+  const ch = CHEVRON_TYPES.find(x => x.id === (c.chevrons || [])[0]);
   const notes = state.customNotes[c.code] || [];
 
   document.getElementById('sheetFlag').textContent = c.flag;
   document.getElementById('sheetTitle').textContent = c.name;
   document.getElementById('sheetMeta').textContent = `${c.continent} · ${c.capital} · ${c.domain} · ${c.drive==='left'?'LHT':'RHT'}`;
+  const cov = document.getElementById('sheetCovBadge');
+  cov.textContent = c.coverage;
+  cov.className = isNewCoverage(c)
+    ? 'badge-new px-1.5 py-0.5 rounded text-[10px] font-mono font-bold'
+    : 'px-1.5 py-0.5 rounded text-[10px] font-mono bg-[var(--content)] border border-[var(--card-border)] text-[var(--muted-foreground)]';
 
   document.getElementById('sheetBody').innerHTML = `
     <div class="bg-[var(--secondary)] text-[var(--secondary-foreground)] rounded-xl p-2.5 border border-[var(--primary)] text-xs font-semibold leading-relaxed">
+      <div class="text-[10px] uppercase tracking-wider opacity-75 mb-0.5 font-extrabold">1 · Instant Tells</div>
       ${esc(c.tells)}
     </div>
 
     ${sc ? `
       <div class="bg-[var(--content)] rounded-xl p-2.5 border border-[var(--card-border)] space-y-1">
         <div class="flex items-center justify-between gap-2 text-xs">
-          <span class="font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Identifier Script</span>
+          <span class="font-bold uppercase tracking-wider text-[var(--muted-foreground)]">2 · Script</span>
           <span class="text-[var(--link)] font-semibold truncate">${esc(sc.label)}</span>
         </div>
         <div class="text-base font-extrabold tracking-wide break-words">${esc(sc.chars)}</div>
         <div class="text-xs font-mono bg-[var(--card)] rounded px-2 py-1 border border-[var(--card-border)]">e.g. ${esc(sc.sample)}</div>
         <p class="text-xs text-[var(--muted-foreground)] leading-snug">${esc(sc.note)}</p>
       </div>` : ''}
-
-    <div class="flex flex-wrap items-center gap-2 bg-[var(--content)] rounded-xl p-2.5 border border-[var(--card-border)]">
-      ${roadLineSVG(c.roadLines[0], 'sm')}
-      ${plateSVG(c.plates[0], 'sm')}
-      ${bol ? bollardSVG(bol, 'sm') : ''}
-      ${po ? poleSVG(po, 'sm') : ''}
-    </div>
 
     <div class="grid grid-cols-2 gap-1.5 text-xs">
       <div class="bg-[var(--content)] rounded-lg p-2 border border-[var(--card-border)]"><span class="text-[var(--muted-foreground)]">Stop:</span> <strong class="font-mono">${esc(c.stop)}</strong></div>
@@ -487,12 +500,50 @@ function openSheet(code) {
       <div class="bg-[var(--content)] rounded-lg p-2 border border-[var(--card-border)]"><span class="text-[var(--muted-foreground)]">Currency:</span> <strong>${esc(c.currency)}</strong></div>
     </div>
 
-    <div class="bg-[var(--content)] rounded-xl p-2.5 border border-[var(--card-border)] text-xs leading-relaxed">
-      <div class="font-bold mb-0.5">Pinpointing Notes</div>
-      <p class="text-[var(--muted-foreground)]">${esc(c.details)}</p>
+    <div class="bg-[var(--content)] rounded-xl p-2.5 border border-[var(--card-border)] space-y-1.5 text-xs">
+      <div class="font-extrabold uppercase tracking-wider text-[var(--muted-foreground)]">4 · Bollards (Front &amp; Back)</div>
+      ${bol ? `<div class="svg-stage rounded-lg p-2 flex justify-center">${bollardSVG(bol, 'md')}</div>` : ''}
+      <p class="leading-snug">${esc(c.bollardNote)}</p>
     </div>
 
-    <!-- Custom Personal Notes right inside the country card! -->
+    <div class="bg-[var(--content)] rounded-xl p-2.5 border border-[var(--card-border)] space-y-1.5 text-xs">
+      <div class="font-extrabold uppercase tracking-wider text-[var(--muted-foreground)]">5 · Utility Poles</div>
+      ${po ? `<div class="svg-stage rounded-lg p-2 flex justify-center">${poleSVG(po, 'md')}</div>` : ''}
+      <p class="leading-snug">${esc(c.poleNote)}</p>
+    </div>
+
+    <div class="bg-[var(--content)] rounded-xl p-2.5 border border-[var(--card-border)] space-y-1.5 text-xs">
+      <div class="font-extrabold uppercase tracking-wider text-[var(--muted-foreground)]">6 · License Plates</div>
+      <div class="flex flex-wrap gap-1.5">${c.plates.map(p => `<div class="svg-stage rounded-lg px-2 py-1.5">${plateSVG(p, 'sm')}</div>`).join('')}</div>
+      <p class="leading-snug">${esc(c.plateNote)}</p>
+    </div>
+
+    <div class="bg-[var(--content)] rounded-xl p-2.5 border border-[var(--card-border)] space-y-1.5 text-xs">
+      <div class="font-extrabold uppercase tracking-wider text-[var(--muted-foreground)]">7 · Road Markings</div>
+      <div class="flex flex-wrap gap-1.5">${c.roadLines.map(r => `<div class="svg-stage rounded-lg p-1">${roadLineSVG(r, 'sm')}</div>`).join('')}</div>
+      <p class="leading-snug">${esc(c.roadNote)}</p>
+    </div>
+
+    <div class="bg-[var(--content)] rounded-xl p-2.5 border border-[var(--card-border)] space-y-1.5 text-xs">
+      <div class="font-extrabold uppercase tracking-wider text-[var(--muted-foreground)]">8 · Signage &amp; Chevrons</div>
+      ${ch ? `<div class="svg-stage rounded-lg p-1.5 inline-flex">${chevronSVG(ch.bg, ch.fg, 'sm')}</div>` : ''}
+      <p class="leading-snug">${esc(c.signNote)}</p>
+    </div>
+
+    <div class="bg-[var(--content)] rounded-xl p-2.5 border border-[var(--card-border)] space-y-1 text-xs">
+      <div class="flex items-center justify-between gap-2">
+        <span class="font-extrabold uppercase tracking-wider text-[var(--muted-foreground)]">9 · Car &amp; Camera</span>
+        <span class="font-mono font-bold px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--card-border)]">Gen ${c.gens.join('/')}</span>
+      </div>
+      <p class="leading-snug">${esc(c.carNote)}</p>
+    </div>
+
+    <div class="bg-[var(--content)] rounded-xl p-2.5 border border-[var(--card-border)] text-xs leading-relaxed">
+      <div class="font-extrabold uppercase tracking-wider text-[var(--muted-foreground)] mb-0.5">10 · Landscape &amp; Region Guessing</div>
+      <p>${esc(c.landscape)}</p>
+    </div>
+
+    <!-- Custom Personal Notes -->
     <div class="bg-[var(--content)] rounded-xl p-2.5 border border-[var(--card-border)] space-y-2">
       <div class="text-xs font-extrabold">Your Personal Notes (${notes.length})</div>
       ${notes.length ? `<ul class="space-y-1">${notes.map((n,i) => `
@@ -541,25 +592,25 @@ function renderVisuals() {
   if (vt === 'bollards') {
     el.innerHTML = `<div class="grid grid-cols-2 gap-1.5">${BOLLARD_TYPES.map(b => `
       <button type="button" data-apply="bollard:${b.id}" class="bg-[var(--card)] border border-[var(--card-border)] hover:border-[var(--primary)] rounded-xl p-2 flex flex-col items-center gap-1 cursor-pointer text-center">
-        ${bollardSVG(b.id, 'md')}
-        <div class="text-xs font-bold leading-tight">${b.name}</div>
+        <div class="svg-stage rounded-lg p-1.5 w-full flex justify-center">${bollardSVG(b.id, 'md')}</div>
+        <div class="text-xs font-bold leading-tight">${esc(b.name)}</div>
         <div class="text-xs text-[var(--muted-foreground)]">${b.countries.map(cd => (COUNTRIES.find(c=>c.code===cd)||{flag:cd}).flag).join(' ')}</div>
       </button>`).join('')}</div>`;
   } else if (vt === 'poles') {
     el.innerHTML = `<div class="space-y-1.5">${POLE_TYPES.map(p => `
       <button type="button" data-apply="pole:${p.id}" class="w-full text-left bg-[var(--card)] border border-[var(--card-border)] hover:border-[var(--primary)] rounded-xl p-2 flex items-center gap-2.5 cursor-pointer">
-        <div class="w-12 h-16 rounded-lg bg-[var(--content)] flex items-center justify-center shrink-0">${poleSVG(p.id, 'sm')}</div>
+        <div class="w-16 h-24 rounded-lg svg-stage flex items-center justify-center shrink-0">${poleSVG(p.id, 'md')}</div>
         <div class="min-w-0">
-          <div class="text-xs font-extrabold">${p.name}</div>
-          <div class="text-xs text-[var(--muted-foreground)] leading-snug">${p.note}</div>
+          <div class="text-xs font-extrabold">${esc(p.name)}</div>
+          <div class="text-xs text-[var(--muted-foreground)] leading-snug">${esc(p.note)}</div>
         </div>
       </button>`).join('')}</div>`;
   } else if (vt === 'plates') {
     el.innerHTML = `<div class="grid grid-cols-2 gap-1.5">${PLATE_TYPES.map(p => `
       <button type="button" data-apply="plate:${p.id}" class="bg-[var(--card)] border border-[var(--card-border)] hover:border-[var(--primary)] rounded-xl p-2 flex flex-col items-center gap-1 cursor-pointer text-center">
-        ${plateSVG(p.id, 'sm')}
-        <div class="text-xs font-bold leading-tight">${p.name}</div>
-        <div class="text-xs text-[var(--muted-foreground)] leading-snug">${p.note}</div>
+        <div class="svg-stage rounded-lg px-1 py-1.5 w-full flex justify-center">${plateSVG(p.id, 'sm')}</div>
+        <div class="text-xs font-bold leading-tight">${esc(p.name)}</div>
+        <div class="text-xs text-[var(--muted-foreground)] leading-snug">${esc(p.note)}</div>
       </button>`).join('')}</div>`;
   } else if (vt === 'roads') {
     el.innerHTML = `
@@ -567,15 +618,15 @@ function renderVisuals() {
         <div class="text-xs font-extrabold px-1">Road Markings</div>
         ${ROAD_LINE_TYPES.map(r => `
           <button type="button" data-apply="roadLine:${r.id}" class="w-full text-left bg-[var(--card)] border border-[var(--card-border)] hover:border-[var(--primary)] rounded-xl p-2 flex items-center gap-2.5 cursor-pointer">
-            ${roadLineSVG(r.id, 'sm')}
-            <div class="min-w-0"><div class="text-xs font-bold">${r.name}</div><div class="text-xs text-[var(--muted-foreground)]">${r.note}</div></div>
+            <div class="svg-stage-sm rounded-lg p-1 shrink-0">${roadLineSVG(r.id, 'sm')}</div>
+            <div class="min-w-0"><div class="text-xs font-bold">${esc(r.name)}</div><div class="text-xs text-[var(--muted-foreground)]">${esc(r.note)}</div></div>
           </button>`).join('')}
         <div class="text-xs font-extrabold px-1 pt-2">Curve Chevrons</div>
         <div class="grid grid-cols-2 gap-1.5">
           ${CHEVRON_TYPES.map(ch => `
             <button type="button" data-apply="chevron:${ch.id}" class="bg-[var(--card)] border border-[var(--card-border)] hover:border-[var(--primary)] rounded-xl p-2 flex flex-col items-center gap-1 cursor-pointer">
-              ${chevronSVG(ch.bg, ch.fg, 'sm')}
-              <span class="text-xs font-bold">${ch.name}</span>
+              <div class="svg-stage-sm rounded-lg p-1">${chevronSVG(ch.bg, ch.fg, 'sm')}</div>
+              <span class="text-xs font-bold">${esc(ch.name)}</span>
             </button>`).join('')}
         </div>
       </div>`;
@@ -584,8 +635,8 @@ function renderVisuals() {
       const items = pk.codes.map(cd => COUNTRIES.find(c=>c.code===cd)).filter(Boolean);
       return `
         <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-2.5 space-y-1.5">
-          <div class="text-xs font-extrabold">${pk.label}</div>
-          <p class="text-xs text-[var(--muted-foreground)]">${pk.desc}</p>
+          <div class="text-xs font-extrabold">${esc(pk.label)}</div>
+          <p class="text-xs text-[var(--muted-foreground)]">${esc(pk.desc)}</p>
           <div class="space-y-1">${items.map(c => `
             <button type="button" data-open="${c.code}" class="w-full text-left flex items-center gap-2 bg-[var(--content)] rounded-lg px-2 py-1 text-xs cursor-pointer hover:opacity-90">
               <span>${c.flag}</span><strong class="shrink-0">${c.code}</strong>
@@ -601,9 +652,7 @@ function renderVisuals() {
         <div class="bg-[var(--content)] rounded-lg p-2"><strong>Sun in South</strong> → Northern Hemisphere</div>
         <div class="bg-[var(--content)] rounded-lg p-2"><strong>Sun in North</strong> → Southern Hemisphere</div>
         <div class="font-extrabold text-sm pt-2">📷 Camera Generations</div>
-        <div class="bg-[var(--content)] rounded-lg p-2"><strong>Gen 2:</strong> Round halo blur under car, faded sky.</div>
-        <div class="bg-[var(--content)] rounded-lg p-2"><strong>Gen 2.5:</strong> Huge circular bottom blur = India (or Dhaka).</div>
-        <div class="bg-[var(--content)] rounded-lg p-2"><strong>Gen 3 / 4:</strong> Sharp standard / ultra-crisp HDR.</div>
+        ${CAMERA_GENS.map(g => `<div class="bg-[var(--content)] rounded-lg p-2"><strong>${esc(g.gen)}:</strong> ${esc(g.desc)}</div>`).join('')}
       </div>`;
   }
 
@@ -619,7 +668,7 @@ function renderVisuals() {
 }
 
 // =========================================================================
-// NOTES TAB (Easy Personal Metas & Round Scratchpad)
+// NOTES TAB
 // =========================================================================
 function renderNotesTab() {
   document.getElementById('scratchpadInput').value = state.scratchpad || '';
@@ -654,16 +703,21 @@ function renderNotesTab() {
 }
 
 // =========================================================================
-// FLASH DRILL
+// FLASH DRILL (Domain, Bollard, Plate, Pole, Clue)
 // =========================================================================
 function nextDrill() {
-  const pick = state.drill.cat === 'all' ? ['domain','bollard','clue'][Math.floor(Math.random()*3)] : state.drill.cat;
-  const pool = pick === 'bollard' ? COUNTRIES.filter(c => c.bollards.some(b => b !== 'none')) : COUNTRIES;
+  const pick = state.drill.cat === 'all' ? ['domain','bollard','plate','pole','clue'][Math.floor(Math.random()*5)] : state.drill.cat;
+  let pool = COUNTRIES;
+  if (pick === 'bollard') pool = COUNTRIES.filter(c => c.bollards.some(b => b !== 'none'));
+  if (pick === 'pole') pool = COUNTRIES.filter(c => c.poles.some(p => p !== 'none'));
+  if (pick === 'plate') pool = COUNTRIES.filter(c => c.plates && c.plates.length > 0 && !['eu-blue','us-short','plain-white'].includes(c.plates[0]));
   const answer = pool[Math.floor(Math.random() * pool.length)];
   const opts = [answer, ...COUNTRIES.filter(c => c.code !== answer.code).sort(() => Math.random()-0.5).slice(0,3)].sort(() => Math.random()-0.5);
   let label = '', vis = '';
-  if (pick === 'domain') { label = 'Domain (TLD)'; vis = `<div class="text-3xl font-mono font-extrabold text-[var(--link)] py-3">${answer.domain}</div>`; }
-  else if (pick === 'bollard') { const bid = answer.bollards.find(b=>b!=='none'); label = 'Bollard'; vis = `<div class="flex justify-center py-2">${bollardSVG(bid)}</div>`; }
+  if (pick === 'domain') { label = 'Domain (TLD)'; vis = `<div class="text-3xl font-mono font-extrabold text-[var(--link)] py-3">${esc(answer.domain)}</div>`; }
+  else if (pick === 'bollard') { const bid = answer.bollards.find(b=>b!=='none'); label = 'Bollard (F/B)'; vis = `<div class="flex justify-center py-2"><div class="svg-stage rounded-lg p-2">${bollardSVG(bid, 'md')}</div></div>`; }
+  else if (pick === 'plate') { const pid = answer.plates[0]; label = 'License Plate'; vis = `<div class="flex justify-center py-2"><div class="svg-stage rounded-lg px-3 py-2">${plateSVG(pid, 'md')}</div></div>`; }
+  else if (pick === 'pole') { const pid = answer.poles.find(p=>p!=='none'); label = 'Utility Pole'; vis = `<div class="flex justify-center py-2"><div class="svg-stage rounded-lg p-2">${poleSVG(pid, 'md')}</div></div>`; }
   else { label = 'Clue'; vis = `<div class="text-xs leading-relaxed py-2 px-2">${esc(answer.tells)}</div>`; }
   state.drill.current = { answer, opts, label, vis, selected: null };
   state.drill.answered = false;
@@ -707,7 +761,7 @@ function renderDrill() {
     </div>
     ${state.drill.answered ? `
       <div class="rounded-lg p-2 border bg-[var(--content)] ${ok?'border-[var(--success)]':'border-[var(--error)]'} text-xs flex items-center justify-between gap-2">
-        <span class="truncate"><strong class="${ok?'text-[var(--success)]':'text-[var(--error)]'}">${ok?'Correct!':cur.answer.name}</strong></span>
+        <span class="truncate"><strong class="${ok?'text-[var(--success)]':'text-[var(--error)]'}">${ok?'Correct!':esc(cur.answer.name)}</strong></span>
         <button id="nextDrillBtn" type="button" class="px-2.5 py-1 rounded-md text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer shrink-0">Next →</button>
       </div>` : ''}`;
   document.querySelectorAll('#drillStage [data-opt]').forEach(b => b.addEventListener('click', () => answerDrill(b.dataset.opt)));
@@ -728,6 +782,7 @@ function switchTab(tab) {
 }
 
 function resetRound() {
+  state.newOnly = false;
   Object.keys(state.filters).forEach(k => state.filters[k] = '');
   document.getElementById('smartInput').value = '';
   state.showAllMatches = false;
@@ -739,7 +794,6 @@ function resetRound() {
 function wireEvents() {
   document.querySelectorAll('#tabBar [role="tab"]').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
 
-  // Smart Input Form (Enter = Auto-Detect & lock clue!)
   const smartInput = document.getElementById('smartInput');
   document.getElementById('smartInputForm').addEventListener('submit', e => {
     e.preventDefault();
@@ -752,14 +806,12 @@ function wireEvents() {
       showToast(`Added: ${added.join(' · ')}`);
     }
   });
-  // Live search preview as user types
   smartInput.addEventListener('input', e => {
     state.filters.query = e.target.value;
     if (state.tab !== 'solve' && e.target.value.trim()) switchTab('solve');
     syncUI();
     renderSolver();
   });
-  // Auto-detect on paste!
   smartInput.addEventListener('paste', () => {
     setTimeout(() => {
       if (smartInput.value.trim()) {
@@ -782,6 +834,12 @@ function wireEvents() {
     renderSolver();
   });
 
+  document.getElementById('newOnlyBtn').addEventListener('click', () => {
+    state.newOnly = !state.newOnly;
+    syncUI();
+    renderSolver();
+  });
+
   document.querySelectorAll('.mode-btn').forEach(b => b.addEventListener('click', () => {
     state.ranked = b.dataset.mode === 'ranked';
     syncUI();
@@ -799,14 +857,12 @@ function wireEvents() {
     syncUI();
   });
 
-  // Visuals sub-tabs
   document.querySelectorAll('#visualSubNav [data-vis]').forEach(b => b.addEventListener('click', () => {
     state.visualTab = b.dataset.vis;
     document.querySelectorAll('#visualSubNav [data-vis]').forEach(x => x.setAttribute('data-active', x.dataset.vis === state.visualTab ? 'true' : 'false'));
     renderVisuals();
   }));
 
-  // Notes tab events
   document.getElementById('scratchpadInput').addEventListener('input', e => {
     state.scratchpad = e.target.value;
     store.set('scratchpad', state.scratchpad);
@@ -842,19 +898,16 @@ function wireEvents() {
     } catch (e) { showToast('Clipboard unavailable'); }
   });
 
-  // Drill category buttons
   document.querySelectorAll('#drillCatBar [data-cat]').forEach(b => b.addEventListener('click', () => {
     state.drill.cat = b.dataset.cat;
     document.querySelectorAll('#drillCatBar [data-cat]').forEach(x => x.setAttribute('data-active', x.dataset.cat === state.drill.cat ? 'true' : 'false'));
     nextDrill();
   }));
 
-  // Sheet close
   const closeSheet = () => document.getElementById('countrySheet').classList.add('hidden');
   document.getElementById('closeSheetBtn').addEventListener('click', closeSheet);
   document.getElementById('countrySheet').addEventListener('click', e => { if (e.target.id === 'countrySheet') closeSheet(); });
 
-  // Keyboard shortcuts
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') { closeSheet(); return; }
     if (e.altKey && e.key.toLowerCase() === 'r') { e.preventDefault(); resetRound(); return; }
@@ -874,9 +927,6 @@ function wireEvents() {
   });
 }
 
-// =========================================================================
-// INIT
-// =========================================================================
 (async function init() {
   state.theme = await store.get('theme', 'dark');
   state.customNotes = await store.get('customNotes', {});
